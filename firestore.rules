@@ -1,1 +1,56 @@
-ffft
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.admin == true;
+    }
+
+    match /users/{userId} {
+
+      // Administrators can read all user profiles.
+      // Students can only read their own.
+      allow get, list: if isAdmin()
+        || (signedIn() && request.auth.uid == userId);
+
+      // Public registration creates student accounts only.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.role == "student"
+        && request.resource.data.approved == false
+        && request.resource.data.status == "pending"
+        && request.resource.data.email == request.auth.token.email;
+
+      // Students can only update email verification.
+      // Admin approval is handled by Cloud Functions.
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["emailVerified"])
+        && request.resource.data.emailVerified == true;
+
+      // No direct deletion from the client.
+      allow delete: if false;
+    }
+
+    // Protect administrator bootstrap records.
+    match /system/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Everything else is denied until explicitly configured.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
