@@ -1,1 +1,372 @@
-vvv
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Management | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<a href="dashboard.html">Dashboard</a>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Question Management</h1>
+
+<p class="muted">
+Create and upload questions for any registered subject.
+</p>
+
+<h2>Upload Questions in Bulk</h2>
+
+<label>Choose Subject</label>
+<select id="bulkSubject">
+<option value="">Loading subjects...</option>
+</select>
+
+<label>Upload JSON Question File</label>
+<input id="jsonFile" type="file" accept=".json,application/json">
+
+<button id="upload" type="button">Upload Questions</button>
+
+<div class="notice">
+JSON format example:
+<pre><code>[
+  {
+    "text": "What is government?",
+    "options": [
+      "A system of ruling",
+      "A business",
+      "A family",
+      "A school"
+    ],
+    "correctIndex": 0,
+    "explanation": "Government is the machinery through which a state is governed."
+  }
+]</code></pre>
+</div>
+
+<hr>
+
+<h2>Add Question Manually</h2>
+
+<form id="questionForm">
+
+<label>Subject</label>
+<select id="manualSubject" required>
+<option value="">Select subject</option>
+</select>
+
+<label>Question</label>
+<textarea id="questionText" rows="3" required></textarea>
+
+<label>Option A</label>
+<input id="optionA" required>
+
+<label>Option B</label>
+<input id="optionB" required>
+
+<label>Option C</label>
+<input id="optionC" required>
+
+<label>Option D</label>
+<input id="optionD" required>
+
+<label>Correct Answer</label>
+<select id="correctIndex" required>
+<option value="0">Option A</option>
+<option value="1">Option B</option>
+<option value="2">Option C</option>
+<option value="3">Option D</option>
+</select>
+
+<label>Explanation</label>
+<textarea id="explanation" rows="3"></textarea>
+
+<button id="saveQuestion" type="submit">
+Save Question
+</button>
+
+</form>
+
+<hr>
+
+<h2>Question Bank</h2>
+
+<label>Filter by Subject</label>
+<select id="filterSubject">
+<option value="">Select subject</option>
+</select>
+
+<div id="questionList">
+Select a subject to view its question bank.
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { requireAdmin } from "./admin.js";
+import { functions } from "../firebase-config.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const listSubjects = httpsCallable(functions, "listSubjects");
+const addQuestion = httpsCallable(functions, "addQuestion");
+const uploadQuestions = httpsCallable(functions, "uploadQuestions");
+const listQuestions = httpsCallable(functions, "listQuestions");
+const deleteQuestion = httpsCallable(functions, "deleteQuestion");
+
+const message = document.querySelector("#message");
+
+const bulkSubject = document.querySelector("#bulkSubject");
+const manualSubject = document.querySelector("#manualSubject");
+const filterSubject = document.querySelector("#filterSubject");
+
+try {
+
+  await requireAdmin();
+
+  await loadSubjects();
+
+} catch(error) {
+
+  show(error.message, "notice error");
+
+}
+
+function show(text, type = "notice") {
+  message.textContent = text;
+  message.className = type;
+}
+
+async function loadSubjects() {
+
+  const response = await listSubjects({});
+
+  const subjects = response.data.subjects || [];
+
+  [bulkSubject, manualSubject, filterSubject].forEach(select => {
+
+    select.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select subject";
+
+    select.appendChild(placeholder);
+
+    subjects
+      .filter(subject => subject.active)
+      .forEach(subject => {
+
+        const option = document.createElement("option");
+        option.value = subject.id;
+        option.textContent = subject.name;
+
+        select.appendChild(option);
+
+      });
+
+  });
+
+}
+
+document.querySelector("#questionForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    try {
+
+      const question = {
+        subjectId: manualSubject.value,
+        text: document.querySelector("#questionText").value.trim(),
+        options: [
+          document.querySelector("#optionA").value.trim(),
+          document.querySelector("#optionB").value.trim(),
+          document.querySelector("#optionC").value.trim(),
+          document.querySelector("#optionD").value.trim()
+        ],
+        correctIndex: Number(
+          document.querySelector("#correctIndex").value
+        ),
+        explanation: document.querySelector("#explanation").value.trim()
+      };
+
+      await addQuestion(question);
+
+      event.target.reset();
+
+      show("Question saved successfully.", "notice success");
+
+      if (filterSubject.value === question.subjectId) {
+        await loadQuestions();
+      }
+
+    } catch(error) {
+
+      show(error.message, "notice error");
+
+    }
+
+  }
+);
+
+document.querySelector("#upload").addEventListener(
+  "click",
+  async () => {
+
+    try {
+
+      const subjectId = bulkSubject.value;
+      const file = document.querySelector("#jsonFile").files[0];
+
+      if (!subjectId || !file) {
+        throw new Error("Select a subject and JSON file.");
+      }
+
+      if (file.size > 1024 * 1024) {
+        throw new Error("Maximum JSON file size is 1 MB.");
+      }
+
+      const questions = JSON.parse(await file.text());
+
+      if (!Array.isArray(questions) || !questions.length) {
+        throw new Error("Your JSON file must contain an array of questions.");
+      }
+
+      if (questions.length > 200) {
+        throw new Error("Upload a maximum of 200 questions per batch.");
+      }
+
+      const response = await uploadQuestions({
+        subjectId,
+        questions
+      });
+
+      show(
+        `${response.data.created || questions.length} questions uploaded successfully.`,
+        "notice success"
+      );
+
+      document.querySelector("#jsonFile").value = "";
+
+      if (filterSubject.value === subjectId) {
+        await loadQuestions();
+      }
+
+    } catch(error) {
+
+      show(error.message, "notice error");
+
+    }
+
+  }
+);
+
+filterSubject.addEventListener("change", loadQuestions);
+
+async function loadQuestions() {
+
+  const subjectId = filterSubject.value;
+  const container = document.querySelector("#questionList");
+
+  if (!subjectId) {
+    container.textContent = "Select a subject.";
+    return;
+  }
+
+  container.textContent = "Loading questions...";
+
+  try {
+
+    const response = await listQuestions({
+      subjectId,
+      pageSize: 50
+    });
+
+    const questions = response.data.questions || [];
+
+    container.innerHTML = "";
+
+    if (!questions.length) {
+      container.textContent = "No questions found.";
+      return;
+    }
+
+    questions.forEach((question, index) => {
+
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.margin = "12px 0";
+
+      const heading = document.createElement("h3");
+      heading.textContent = `${index + 1}. ${question.text}`;
+
+      const options = document.createElement("p");
+      options.textContent = question.options
+        .map((option, i) => `${String.fromCharCode(65 + i)}. ${option}`)
+        .join(" | ");
+
+      const remove = document.createElement("button");
+      remove.textContent = "Delete Question";
+      remove.className = "btn secondary";
+
+      remove.addEventListener("click", async () => {
+
+        if (!confirm("Delete this question?")) return;
+
+        try {
+
+          await deleteQuestion({
+            questionId: question.id
+          });
+
+          await loadQuestions();
+
+          show("Question deleted.", "notice success");
+
+        } catch(error) {
+
+          show(error.message, "notice error");
+
+        }
+
+      });
+
+      card.append(heading, options, remove);
+      container.appendChild(card);
+
+    });
+
+  } catch(error) {
+
+    container.textContent = "Unable to load questions.";
+    show(error.message, "notice error");
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
