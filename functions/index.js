@@ -28,7 +28,7 @@ const REGION = "europe-west1";
 
 // Change this to the email address you choose
 // for your first administrator.
-const FIRST_ADMIN_EMAIL = "YOUR_ADMIN_EMAIL@gmail.com";
+const FIRST_ADMIN_EMAIL = "owodunnimubarak7@gmail.com";
 
 const bootstrapSecret = defineSecret("ADMIN_BOOTSTRAP_SECRET");
 
