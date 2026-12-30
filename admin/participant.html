@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Participants | Always Tutor Admin</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<a href="dashboard.html">Dashboard</a>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Participant Management</h1>
+
+<p class="muted">
+View identities, approve registrations and manage participant access.
+</p>
+
+<input id="search" type="search" placeholder="Search name, email or phone">
+
+<div class="row">
+<button id="all">All Participants</button>
+<button id="pending" class="btn secondary">Pending</button>
+<button id="approved" class="btn secondary">Approved</button>
+<button id="rejected" class="btn secondary">Rejected</button>
+</div>
+
+<div style="overflow-x:auto;margin-top:20px">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="participants">
+<tr><td colspan="5">Loading participants...</td></tr>
+</tbody>
+</table>
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import {
+  requireAdmin
+} from "./admin.js";
+
+import {
+  functions
+} from "../firebase-config.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const tbody = document.querySelector("#participants");
+const message = document.querySelector("#message");
+const search = document.querySelector("#search");
+
+const listParticipants = httpsCallable(
+  functions,
+  "listParticipants"
+);
+
+const updateParticipantStatus = httpsCallable(
+  functions,
+  "updateParticipantStatus"
+);
+
+let participants = [];
+let currentFilter = "all";
+
+try {
+
+  await requireAdmin();
+  await loadParticipants();
+
+} catch(error) {
+
+  message.textContent = error.message;
+  message.className = "notice error";
+
+}
+
+async function loadParticipants() {
+
+  const response = await listParticipants({});
+
+  participants = response.data.participants || [];
+
+  render();
+
+}
+
+function render() {
+
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = participants.filter(person => {
+
+    const matchesFilter =
+      currentFilter === "all" ||
+      person.status === currentFilter;
+
+    const searchable =
+      `${person.fullName} ${person.email} ${person.phone}`.toLowerCase();
+
+    return matchesFilter && searchable.includes(term);
+
+  });
+
+  tbody.innerHTML = "";
+
+  if (!filtered.length) {
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.textContent = "No participants found.";
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+
+    return;
+
+  }
+
+  filtered.forEach(person => {
+
+    const row = document.createElement("tr");
+
+    const values = [
+      person.fullName,
+      person.email,
+      person.phone,
+      person.status
+    ];
+
+    values.forEach(value => {
+
+      const cell = document.createElement("td");
+      cell.textContent = value || "Not provided";
+      row.appendChild(cell);
+
+    });
+
+    const actionCell = document.createElement("td");
+
+    if (person.status !== "approved") {
+
+      const approve = document.createElement("button");
+
+      approve.textContent = "Approve";
+
+      approve.addEventListener("click", () =>
+        updateStatus(person.uid, "approved")
+      );
+
+      actionCell.appendChild(approve);
+
+    }
+
+    if (person.status !== "rejected") {
+
+      const reject = document.createElement("button");
+
+      reject.textContent = "Reject";
+      reject.style.marginTop = "5px";
+
+      reject.addEventListener("click", () =>
+        updateStatus(person.uid, "rejected")
+      );
+
+      actionCell.appendChild(reject);
+
+    }
+
+    row.appendChild(actionCell);
+    tbody.appendChild(row);
+
+  });
+
+}
+
+async function updateStatus(uid, status) {
+
+  if (!confirm(`Change this participant's status to ${status}?`)) {
+    return;
+  }
+
+  try {
+
+    message.textContent = "Updating participant...";
+
+    await updateParticipantStatus({ uid, status });
+
+    await loadParticipants();
+
+    message.textContent = "Participant status updated.";
+    message.className = "notice success";
+
+  } catch(error) {
+
+    message.textContent = error.message;
+    message.className = "notice error";
+
+  }
+
+}
+
+document.querySelector("#all").onclick = () => {
+  currentFilter = "all";
+  render();
+};
+
+document.querySelector("#pending").onclick = () => {
+  currentFilter = "pending";
+  render();
+};
+
+document.querySelector("#approved").onclick = () => {
+  currentFilter = "approved";
+  render();
+};
+
+document.querySelector("#rejected").onclick = () => {
+  currentFilter = "rejected";
+  render();
+};
+
+search.addEventListener("input", render);
+
+</script>
+
+</body>
+</html>
