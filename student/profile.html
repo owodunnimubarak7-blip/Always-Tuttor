@@ -1,1 +1,99 @@
-ty
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="dashboard.html">Always Tutor</a>
+    <nav class="navlinks">
+      <a href="subjects.html">Subjects</a>
+      <a href="results.html">Results</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="panel narrow">
+
+<h1>My Profile</h1>
+
+<div id="profile">
+  Loading profile...
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+<button id="logout" type="button">
+  Logout
+</button>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import {
+  getUserProfile,
+  logout,
+  formatDate,
+  escapeHTML
+} from "../assets/js/auth.js";
+
+const profileContainer = document.querySelector("#profile");
+const message = document.querySelector("#message");
+
+try {
+
+  const { user, profile } = await getUserProfile();
+
+  const details = [
+    ["Full Name", profile.fullName],
+    ["Email Address", user.email],
+    ["Phone Number", profile.phone],
+    ["Account Type", "Participant"],
+    ["Approval Status", profile.status],
+    ["Registration Date", formatDate(profile.createdAt)]
+  ];
+
+  profileContainer.innerHTML = "";
+
+  details.forEach(([label, value]) => {
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "question";
+
+    const heading = document.createElement("strong");
+    heading.textContent = label;
+
+    const text = document.createElement("p");
+    text.textContent = value || "Not provided";
+
+    wrapper.append(heading, text);
+    profileContainer.appendChild(wrapper);
+
+  });
+
+} catch (error) {
+
+  message.textContent = error.message;
+  message.className = "notice error";
+
+}
+
+document.querySelector("#logout").addEventListener("click", logout);
+
+</script>
+
+</body>
+</html>
