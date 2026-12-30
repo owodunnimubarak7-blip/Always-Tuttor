@@ -1,1 +1,216 @@
-cgh
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subject Management | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<a href="dashboard.html">Dashboard</a>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Subject Management</h1>
+
+<h2>Create New Subject</h2>
+
+<form id="subjectForm">
+
+<label>Subject Name</label>
+<input id="name" required maxlength="100"
+placeholder="e.g. Government">
+
+<label>Description</label>
+<textarea id="description" rows="3"
+placeholder="Enter subject description"></textarea>
+
+<button id="save" type="submit">Create Subject</button>
+
+</form>
+
+<hr>
+
+<h2>All Subjects</h2>
+
+<input id="search" type="search"
+placeholder="Search subjects">
+
+<div id="subjectList" class="grid">
+Loading subjects...
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { requireAdmin } from "./admin.js";
+
+import { functions } from "../firebase-config.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const createSubject = httpsCallable(functions, "createSubject");
+const listSubjects = httpsCallable(functions, "listSubjects");
+const updateSubject = httpsCallable(functions, "updateSubject");
+
+const form = document.querySelector("#subjectForm");
+const list = document.querySelector("#subjectList");
+const message = document.querySelector("#message");
+const search = document.querySelector("#search");
+
+let subjects = [];
+
+try {
+
+  await requireAdmin();
+  await loadSubjects();
+
+} catch(error) {
+
+  show(error.message, "notice error");
+
+}
+
+function show(text, type = "notice") {
+  message.textContent = text;
+  message.className = type;
+}
+
+async function loadSubjects() {
+
+  const response = await listSubjects({});
+
+  subjects = response.data.subjects || [];
+
+  renderSubjects();
+
+}
+
+form.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  const button = document.querySelector("#save");
+
+  button.disabled = true;
+
+  try {
+
+    const name = document.querySelector("#name").value.trim();
+
+    const description =
+      document.querySelector("#description").value.trim();
+
+    await createSubject({ name, description });
+
+    form.reset();
+
+    show("Subject created successfully.", "notice success");
+
+    await loadSubjects();
+
+  } catch(error) {
+
+    show(error.message, "notice error");
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+});
+
+function renderSubjects() {
+
+  const term = search.value.toLowerCase().trim();
+
+  const filtered = subjects.filter(subject =>
+    subject.name.toLowerCase().includes(term)
+  );
+
+  list.innerHTML = "";
+
+  if (!filtered.length) {
+
+    list.textContent = "No subjects found.";
+    return;
+
+  }
+
+  filtered.forEach(subject => {
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = subject.name;
+
+    const description = document.createElement("p");
+    description.textContent = subject.description || "";
+
+    const status = document.createElement("p");
+    status.textContent = subject.active ? "Active" : "Inactive";
+
+    const toggle = document.createElement("button");
+
+    toggle.textContent = subject.active
+      ? "Deactivate"
+      : "Activate";
+
+    toggle.className = subject.active
+      ? "btn secondary"
+      : "btn";
+
+    toggle.addEventListener("click", async () => {
+
+      try {
+
+        await updateSubject({
+          subjectId: subject.id,
+          active: !subject.active
+        });
+
+        show("Subject updated.", "notice success");
+
+        await loadSubjects();
+
+      } catch(error) {
+
+        show(error.message, "notice error");
+
+      }
+
+    });
+
+    card.append(title, description, status, toggle);
+
+    list.appendChild(card);
+
+  });
+
+}
+
+search.addEventListener("input", renderSubjects);
+
+</script>
+
+</body>
+</html>
