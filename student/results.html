@@ -1,1 +1,128 @@
-vvv
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Results | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="dashboard.html">Always Tutor</a>
+    <nav class="navlinks">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="subjects.html">Subjects</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>My Examination Results</h1>
+
+<p class="muted">
+Only results officially released by the administrator
+will be displayed.
+</p>
+
+<div id="results">
+  Loading your results...
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { functions } from "../firebase-config.js";
+
+import {
+  getUserProfile,
+  formatDate
+} from "../assets/js/auth.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const container = document.querySelector("#results");
+const message = document.querySelector("#message");
+
+const getMyResults = httpsCallable(
+  functions,
+  "getMyResults"
+);
+
+try {
+
+  await getUserProfile();
+
+  const response = await getMyResults({});
+
+  const results = response.data.results || [];
+
+  container.innerHTML = "";
+
+  if (!results.length) {
+
+    container.textContent =
+      "No released examination results are available yet.";
+
+  } else {
+
+    results.forEach(result => {
+
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.marginBottom = "15px";
+
+      const title = document.createElement("h3");
+      title.textContent = result.examTitle || "Examination";
+
+      const subject = document.createElement("p");
+      subject.textContent =
+        `Subject: ${result.subjectName || "Not specified"}`;
+
+      const score = document.createElement("p");
+      score.textContent =
+        `Score: ${result.score}%`;
+
+      const date = document.createElement("p");
+      date.textContent =
+        `Submitted: ${formatDate(result.submittedAt)}`;
+
+      const status = document.createElement("span");
+      status.className = "pill";
+      status.textContent = result.status || "Released";
+
+      card.append(title, subject, score, date, status);
+
+      container.appendChild(card);
+
+    });
+
+  }
+
+} catch (error) {
+
+  container.textContent = "Unable to load your results.";
+
+  message.textContent = error.message;
+  message.className = "notice error";
+
+}
+
+</script>
+
+</body>
+</html>
