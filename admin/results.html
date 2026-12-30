@@ -1,1 +1,208 @@
-gg
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results Management | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<a href="dashboard.html">Dashboard</a>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Results Management</h1>
+
+<label>Select Examination</label>
+<select id="examSelect">
+<option value="">Loading examinations...</option>
+</select>
+
+<div class="row">
+<button id="loadResults">View Results</button>
+<button id="releaseResults" class="btn secondary">
+Release Results
+</button>
+</div>
+
+<div style="overflow-x:auto;margin-top:20px">
+
+<table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Email</th>
+<th>Subject</th>
+<th>Score</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="resultTable">
+<tr><td colspan="5">Select an examination.</td></tr>
+</tbody>
+
+</table>
+
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { requireAdmin } from "./admin.js";
+
+import { functions } from "../firebase-config.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const listExams = httpsCallable(functions, "listExams");
+const getExamResults = httpsCallable(functions, "getExamResults");
+const releaseExamResults = httpsCallable(functions, "releaseExamResults");
+
+const select = document.querySelector("#examSelect");
+const table = document.querySelector("#resultTable");
+const message = document.querySelector("#message");
+
+function show(text, type = "notice") {
+  message.textContent = text;
+  message.className = type;
+}
+
+try {
+
+  await requireAdmin();
+
+  const response = await listExams({});
+
+  const exams = response.data.exams || [];
+
+  select.innerHTML = '<option value="">Select examination</option>';
+
+  exams.forEach(exam => {
+
+    const option = document.createElement("option");
+
+    option.value = exam.id;
+    option.textContent = exam.title;
+
+    select.appendChild(option);
+
+  });
+
+} catch(error) {
+
+  show(error.message, "notice error");
+
+}
+
+document.querySelector("#loadResults").addEventListener("click", async () => {
+
+  try {
+
+    if (!select.value) {
+      throw new Error("Select an examination first.");
+    }
+
+    table.innerHTML =
+      '<tr><td colspan="5">Loading results...</td></tr>';
+
+    const response = await getExamResults({
+      examId: select.value
+    });
+
+    const results = response.data.results || [];
+
+    table.innerHTML = "";
+
+    if (!results.length) {
+
+      table.innerHTML =
+        '<tr><td colspan="5">No submissions found.</td></tr>';
+
+      return;
+
+    }
+
+    results.forEach(result => {
+
+      const row = document.createElement("tr");
+
+      [
+        result.fullName,
+        result.email,
+        result.subjectName,
+        `${result.score}%`,
+        result.status
+      ].forEach(value => {
+
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "Not available";
+        row.appendChild(cell);
+
+      });
+
+      table.appendChild(row);
+
+    });
+
+    show(`${results.length} result records retrieved.`);
+
+  } catch(error) {
+
+    show(error.message, "notice error");
+
+  }
+
+});
+
+document.querySelector("#releaseResults").addEventListener("click", async () => {
+
+  if (!select.value) {
+    show("Select an examination first.", "notice error");
+    return;
+  }
+
+  if (!confirm(
+    "Are you sure you want to release results for this examination?"
+  )) return;
+
+  try {
+
+    const response = await releaseExamResults({
+      examId: select.value
+    });
+
+    show(
+      response.data.message || "Results released successfully.",
+      "notice success"
+    );
+
+  } catch(error) {
+
+    show(error.message, "notice error");
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
