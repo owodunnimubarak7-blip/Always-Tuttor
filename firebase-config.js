@@ -12,7 +12,7 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase
 import { getFunctions } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
+  apiKey: "AIzaSyArrJSmhfCJeUu7wZZOsVntDDUO1JjIWE8",
   authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
   projectId: "YOUR_PROJECT_ID",
   storageBucket: "YOUR_STORAGE_BUCKET",
