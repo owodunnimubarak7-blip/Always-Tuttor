@@ -1,1 +1,162 @@
-cvh
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Platform Analytics | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<a href="dashboard.html">Dashboard</a>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Platform Analytics</h1>
+
+<p class="muted">
+Monitor examination participation and overall performance.
+</p>
+
+<div class="grid">
+
+<article class="card">
+<h3>Total Participants</h3>
+<h2 id="participants">--</h2>
+</article>
+
+<article class="card">
+<h3>Total Attempts</h3>
+<h2 id="attempts">--</h2>
+</article>
+
+<article class="card">
+<h3>Average Score</h3>
+<h2 id="average">--</h2>
+</article>
+
+<article class="card">
+<h3>Pass Rate</h3>
+<h2 id="passRate">--</h2>
+</article>
+
+</div>
+
+<h2>Subject Performance</h2>
+
+<div style="overflow-x:auto">
+
+<table>
+
+<thead>
+<tr>
+<th>Subject</th>
+<th>Attempts</th>
+<th>Average Score</th>
+</tr>
+</thead>
+
+<tbody id="subjectStats">
+<tr><td colspan="3">Loading statistics...</td></tr>
+</tbody>
+
+</table>
+
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { requireAdmin } from "./admin.js";
+
+import { functions } from "../firebase-config.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const getAnalytics = httpsCallable(
+  functions,
+  "getPlatformAnalytics"
+);
+
+const message = document.querySelector("#message");
+
+try {
+
+  await requireAdmin();
+
+  const response = await getAnalytics({});
+
+  const data = response.data;
+
+  document.querySelector("#participants").textContent =
+    data.totalParticipants ?? 0;
+
+  document.querySelector("#attempts").textContent =
+    data.totalAttempts ?? 0;
+
+  document.querySelector("#average").textContent =
+    `${data.averageScore ?? 0}%`;
+
+  document.querySelector("#passRate").textContent =
+    `${data.passRate ?? 0}%`;
+
+  const tbody = document.querySelector("#subjectStats");
+
+  tbody.innerHTML = "";
+
+  const subjects = data.subjectStats || [];
+
+  if (!subjects.length) {
+
+    tbody.innerHTML =
+      '<tr><td colspan="3">No subject statistics available.</td></tr>';
+
+  }
+
+  subjects.forEach(subject => {
+
+    const row = document.createElement("tr");
+
+    [
+      subject.name,
+      subject.attempts,
+      `${subject.averageScore}%`
+    ].forEach(value => {
+
+      const cell = document.createElement("td");
+      cell.textContent = value ?? 0;
+      row.appendChild(cell);
+
+    });
+
+    tbody.appendChild(row);
+
+  });
+
+} catch(error) {
+
+  message.textContent = error.message;
+  message.className = "notice error";
+
+}
+
+</script>
+
+</body>
+</html>
