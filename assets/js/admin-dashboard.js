@@ -257,6 +257,7 @@ async function loadStudents() {
     }
 }
 
+
 async function performAction(action, uid, successMessage) {
 
     if (busy) return;
@@ -274,8 +275,6 @@ async function performAction(action, uid, successMessage) {
 
         showMessage(successMessage, "success");
 
-        await loadStudents();
-
     } catch (error) {
         console.error("Student management error:", error);
 
@@ -287,7 +286,10 @@ async function performAction(action, uid, successMessage) {
     } finally {
         busy = false;
     }
+
+    await loadStudents();
 }
+
 
 
 // SEARCH AND FILTER
