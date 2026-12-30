@@ -1,1 +1,93 @@
-fft
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+
+<title>Always Tutor | Online CBT</title>
+
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="index.html">Always Tutor</a>
+
+    <nav class="navlinks">
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+
+  <h1>Learn. Practise. Excel.</h1>
+
+  <p class="muted">
+    An online computer-based testing platform.
+    Register, get approved, choose a subject
+    and take your examination.
+  </p>
+
+  <div class="row" style="justify-content:center;margin-top:22px">
+
+    <a class="btn" href="register.html">
+      Create Account
+    </a>
+
+    <a class="btn secondary" href="login.html">
+      Participant Login
+    </a>
+
+  </div>
+
+</section>
+
+<section class="grid">
+
+  <article class="card">
+    <h3>Unlimited Subjects</h3>
+    <p class="muted">
+      Administrators can add subjects whenever needed.
+    </p>
+  </article>
+
+  <article class="card">
+    <h3>Timed Examinations</h3>
+    <p class="muted">
+      Default examinations contain 20 questions
+      and last 20 minutes.
+    </p>
+  </article>
+
+  <article class="card">
+    <h3>Protected Results</h3>
+    <p class="muted">
+      Results are marked securely and released
+      on the administrator's schedule.
+    </p>
+  </article>
+
+</section>
+
+</main>
+
+<footer>
+  © <span id="year"></span> Always Tutor.
+  All rights reserved.
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+</script>
+
+</body>
+</html>
