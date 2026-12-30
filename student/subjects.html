@@ -1,1 +1,150 @@
-v. 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choose Subject | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="dashboard.html">Always Tutor</a>
+    <nav class="navlinks">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="results.html">Results</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Available Subjects</h1>
+
+<p class="muted">
+Choose an examination subject to see its available tests.
+</p>
+
+<input id="search" type="search"
+placeholder="Search subjects...">
+
+<div id="subjects" class="grid">
+  Loading subjects...
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { db } from "../firebase-config.js";
+
+import {
+  getUserProfile,
+  logout,
+  escapeHTML
+} from "../assets/js/auth.js";
+
+import {
+  collection,
+  query,
+  where,
+  getDocs,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const container = document.querySelector("#subjects");
+const search = document.querySelector("#search");
+const message = document.querySelector("#message");
+
+let allSubjects = [];
+
+try {
+
+  await getUserProfile();
+
+  const subjectsQuery = query(
+    collection(db, "subjects"),
+    where("active", "==", true),
+    orderBy("name")
+  );
+
+  const snapshot = await getDocs(subjectsQuery);
+
+  allSubjects = snapshot.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+
+  renderSubjects(allSubjects);
+
+} catch (error) {
+
+  message.textContent = error.message;
+  message.className = "notice error";
+
+}
+
+function renderSubjects(subjects) {
+
+  container.innerHTML = "";
+
+  if (!subjects.length) {
+    container.textContent = "No available subjects found.";
+    return;
+  }
+
+  subjects.forEach(subject => {
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = subject.name || "Unnamed subject";
+
+    const description = document.createElement("p");
+    description.textContent =
+      subject.description || "Choose this subject to view its examinations.";
+
+    const link = document.createElement("a");
+    link.className = "btn";
+    link.href = `exams.html?subject=${encodeURIComponent(subject.id)}`;
+    link.textContent = "View Examinations";
+
+    card.append(heading, description, link);
+    container.appendChild(card);
+
+  });
+
+}
+
+search.addEventListener("input", () => {
+
+  const term = search.value.trim().toLowerCase();
+
+  renderSubjects(
+    allSubjects.filter(subject =>
+      (subject.name || "").toLowerCase().includes(term)
+    )
+  );
+
+});
+
+document.querySelector("#logout").addEventListener("click", async event => {
+  event.preventDefault();
+  await logout();
+});
+
+</script>
+
+</body>
+</html>
