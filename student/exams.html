@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Available Examinations | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="dashboard.html">Always Tutor</a>
+    <a href="subjects.html">Back to Subjects</a>
+  </div>
+</header>
+
+<main>
+<section class="panel">
+<h1>Available Examinations</h1>
+<div id="exams">Loading examinations...</div>
+<p id="message" class="notice"></p>
+</section>
+</main>
+
+<script type="module">
+import { functions } from "../firebase-config.js";
+import { getUserProfile } from "../assets/js/auth.js";
+import { httpsCallable } from
+"https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const container = document.querySelector("#exams");
+const message = document.querySelector("#message");
+
+try {
+  await getUserProfile();
+
+  const subjectId =
+    new URLSearchParams(location.search).get("subject");
+
+  if (!subjectId) {
+    throw new Error("Please select a subject.");
+  }
+
+  const getAvailableExams = httpsCallable(
+    functions,
+    "getAvailableExams"
+  );
+
+  const response = await getAvailableExams({ subjectId });
+  const exams = response.data.exams || [];
+
+  container.innerHTML = "";
+
+  if (!exams.length) {
+    container.textContent =
+      "There are no available examinations for this subject.";
+  }
+
+  exams.forEach(exam => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.marginBottom = "15px";
+
+    const title = document.createElement("h3");
+    title.textContent = exam.title;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `${exam.questionCount} questions · ${exam.durationMinutes} minutes`;
+
+    const button = document.createElement("a");
+    button.className = "btn";
+    button.href = `cbt.html?exam=${encodeURIComponent(exam.id)}`;
+    button.textContent = "Start Examination";
+
+    card.append(title, details, button);
+    container.appendChild(card);
+  });
+
+} catch (error) {
+  container.textContent = "Unable to load examinations.";
+  message.textContent = error.message;
+  message.className = "notice error";
+}
+</script>
+
+</body>
+</html>
