@@ -1,1 +1,283 @@
-vh
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examination Management | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<a href="dashboard.html">Dashboard</a>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+
+<h1>Examination Management</h1>
+
+<h2>Create Examination</h2>
+
+<form id="examForm">
+
+<label>Examination Title</label>
+<input id="title" required placeholder="e.g. Government CBT Test">
+
+<label>Subject</label>
+<select id="subjectId" required>
+<option value="">Loading subjects...</option>
+</select>
+
+<label>Number of Questions</label>
+<input id="questionCount" type="number" min="1" max="200" value="20" required>
+
+<label>Duration (minutes)</label>
+<input id="duration" type="number" min="1" max="300" value="20" required>
+
+<label>Attempts Allowed</label>
+<select id="attemptLimit">
+<option value="0">Unlimited</option>
+<option value="1">One attempt</option>
+<option value="2">Two attempts</option>
+<option value="3">Three attempts</option>
+<option value="5">Five attempts</option>
+</select>
+
+<label>Examination Opens</label>
+<input id="startAt" type="datetime-local" required>
+
+<label>Examination Closes</label>
+<input id="endAt" type="datetime-local" required>
+
+<label>Result Release Date</label>
+<input id="releaseAt" type="datetime-local" required>
+
+<button id="create" type="submit">
+Create Examination
+</button>
+
+</form>
+
+<hr>
+
+<h2>Existing Examinations</h2>
+
+<div id="examList">
+Loading examinations...
+</div>
+
+<p id="message" class="notice" role="status"></p>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import { requireAdmin } from "./admin.js";
+
+import { functions } from "../firebase-config.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+const listSubjects = httpsCallable(functions, "listSubjects");
+const createExam = httpsCallable(functions, "createExam");
+const listExams = httpsCallable(functions, "listExams");
+
+const form = document.querySelector("#examForm");
+const message = document.querySelector("#message");
+const subjectSelect = document.querySelector("#subjectId");
+const examList = document.querySelector("#examList");
+
+function show(text, type = "notice") {
+  message.textContent = text;
+  message.className = type;
+}
+
+try {
+
+  await requireAdmin();
+
+  await loadSubjects();
+  await loadExams();
+
+} catch(error) {
+
+  show(error.message, "notice error");
+
+}
+
+async function loadSubjects() {
+
+  const response = await listSubjects({});
+
+  const subjects = response.data.subjects || [];
+
+  subjectSelect.innerHTML =
+    '<option value="">Select subject</option>';
+
+  subjects.filter(subject => subject.active).forEach(subject => {
+
+    const option = document.createElement("option");
+
+    option.value = subject.id;
+    option.textContent = subject.name;
+
+    subjectSelect.appendChild(option);
+
+  });
+
+}
+
+form.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  const button = document.querySelector("#create");
+  button.disabled = true;
+
+  try {
+
+    const startAt = new Date(
+      document.querySelector("#startAt").value
+    );
+
+    const endAt = new Date(
+      document.querySelector("#endAt").value
+    );
+
+    const releaseAt = new Date(
+      document.querySelector("#releaseAt").value
+    );
+
+    if (
+      Number.isNaN(startAt.getTime()) ||
+      Number.isNaN(endAt.getTime()) ||
+      Number.isNaN(releaseAt.getTime())
+    ) {
+      throw new Error("Enter valid examination dates.");
+    }
+
+    if (endAt <= startAt) {
+      throw new Error("Closing time must be after opening time.");
+    }
+
+    if (releaseAt < endAt) {
+      throw new Error("Results cannot be released before the examination closes.");
+    }
+
+    const exam = {
+
+      title: document.querySelector("#title").value.trim(),
+
+      subjectId: subjectSelect.value,
+
+      questionCount: Number(
+        document.querySelector("#questionCount").value
+      ),
+
+      durationMinutes: Number(
+        document.querySelector("#duration").value
+      ),
+
+      attemptLimit: Number(
+        document.querySelector("#attemptLimit").value
+      ),
+
+      startAt: startAt.toISOString(),
+
+      endAt: endAt.toISOString(),
+
+      releaseAt: releaseAt.toISOString()
+
+    };
+
+    await createExam(exam);
+
+    form.reset();
+
+    document.querySelector("#questionCount").value = 20;
+    document.querySelector("#duration").value = 20;
+
+    show("Examination created successfully.", "notice success");
+
+    await loadExams();
+
+  } catch(error) {
+
+    show(error.message, "notice error");
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+});
+
+async function loadExams() {
+
+  const response = await listExams({});
+
+  const exams = response.data.exams || [];
+
+  examList.innerHTML = "";
+
+  if (!exams.length) {
+
+    examList.textContent = "No examinations created yet.";
+    return;
+
+  }
+
+  exams.forEach(exam => {
+
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.margin = "12px 0";
+
+    const heading = document.createElement("h3");
+    heading.textContent = exam.title;
+
+    const subject = document.createElement("p");
+    subject.textContent =
+      `Subject: ${exam.subjectName || exam.subjectId}`;
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      `${exam.questionCount} questions | ${exam.durationMinutes} minutes`;
+
+    const attempts = document.createElement("p");
+
+    attempts.textContent =
+      exam.attemptLimit === 0
+        ? "Attempts: Unlimited"
+        : `Attempts allowed: ${exam.attemptLimit}`;
+
+    const release = document.createElement("p");
+
+    release.textContent =
+      `Results release: ${new Date(exam.releaseAt).toLocaleString()}`;
+
+    card.append(heading, subject, details, attempts, release);
+
+    examList.appendChild(card);
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
