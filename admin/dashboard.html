@@ -1,1 +1,168 @@
-dcv
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrator Dashboard | Always Tutor</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<header>
+<div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+
+<nav class="navlinks">
+<a href="participants.html">Participants</a>
+<a href="subjects.html">Subjects</a>
+<a href="questions.html">Questions</a>
+<a href="exams.html">Examinations</a>
+<a href="results.html">Results</a>
+<a href="analytics.html">Analytics</a>
+<a href="#" id="logout">Logout</a>
+</nav>
+</div>
+</header>
+
+<main>
+
+<section class="hero">
+<h1>Administrator Dashboard</h1>
+<p>Manage your entire Always Tutor examination platform.</p>
+<p id="adminName">Loading administrator...</p>
+</section>
+
+<section class="grid">
+
+<article class="card">
+<h3>Total Participants</h3>
+<h2 id="participants">--</h2>
+<a href="participants.html">Manage Participants</a>
+</article>
+
+<article class="card">
+<h3>Pending Approvals</h3>
+<h2 id="pending">--</h2>
+<a href="participants.html">Review Applications</a>
+</article>
+
+<article class="card">
+<h3>Total Subjects</h3>
+<h2 id="subjects">--</h2>
+<a href="subjects.html">Manage Subjects</a>
+</article>
+
+<article class="card">
+<h3>Total Questions</h3>
+<h2 id="questions">--</h2>
+<a href="questions.html">Manage Questions</a>
+</article>
+
+<article class="card">
+<h3>Examinations</h3>
+<h2 id="exams">--</h2>
+<a href="exams.html">Manage Examinations</a>
+</article>
+
+<article class="card">
+<h3>Submitted Attempts</h3>
+<h2 id="attempts">--</h2>
+<a href="results.html">View Results</a>
+</article>
+
+</section>
+
+<section class="panel">
+<h2>Quick Administration</h2>
+
+<div class="grid">
+
+<a class="btn" href="participants.html">Approve Participants</a>
+
+<a class="btn" href="subjects.html">Create Subject</a>
+
+<a class="btn" href="questions.html">Upload Questions</a>
+
+<a class="btn" href="exams.html">Create Examination</a>
+
+<a class="btn" href="results.html">Release Results</a>
+
+<a class="btn" href="analytics.html">View Analytics</a>
+
+</div>
+</section>
+
+<p id="message" class="notice" role="status"></p>
+
+</main>
+
+<script type="module">
+
+import {
+  requireAdmin,
+  adminLogout
+} from "./admin.js";
+
+import {
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+
+import { functions } from "../firebase-config.js";
+
+const message = document.querySelector("#message");
+
+try {
+
+  const user = await requireAdmin();
+
+  document.querySelector("#adminName").textContent =
+    `Signed in as ${user.email}`;
+
+  const getDashboardStats = httpsCallable(
+    functions,
+    "getDashboardStats"
+  );
+
+  const response = await getDashboardStats({});
+
+  const stats = response.data;
+
+  document.querySelector("#participants").textContent =
+    stats.totalParticipants ?? 0;
+
+  document.querySelector("#pending").textContent =
+    stats.pendingParticipants ?? 0;
+
+  document.querySelector("#subjects").textContent =
+    stats.totalSubjects ?? 0;
+
+  document.querySelector("#questions").textContent =
+    stats.totalQuestions ?? 0;
+
+  document.querySelector("#exams").textContent =
+    stats.totalExams ?? 0;
+
+  document.querySelector("#attempts").textContent =
+    stats.totalAttempts ?? 0;
+
+} catch(error) {
+
+  message.textContent = error.message;
+  message.className = "notice error";
+
+}
+
+document.querySelector("#logout").addEventListener(
+  "click",
+  async event => {
+    event.preventDefault();
+    await adminLogout();
+  }
+);
+
+</script>
+
+</body>
+</html>
