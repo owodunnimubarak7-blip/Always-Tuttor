@@ -1,9 +1,4 @@
-
-import {
-    auth,
-    db,
-    authReady
-} from "./firebase.js";
+import { auth, db, authReady } from "./firebase.js";
 
 import {
     signInWithEmailAndPassword,
@@ -19,109 +14,113 @@ const form = document.getElementById("adminLoginForm");
 const message = document.getElementById("adminLoginMessage");
 
 function showMessage(text, type = "error") {
-    if (!message) return;
-
     message.textContent = text;
     message.className = `notice ${type}`;
     message.classList.remove("hidden");
 }
 
-if (form) {
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-        const email = document.getElementById("email")
-            .value.trim().toLowerCase();
+    const email = document.getElementById("email")
+        .value.trim().toLowerCase();
 
-        const password = document.getElementById("password").value;
+    const password = document.getElementById("password").value;
 
-        const button = form.querySelector('button[type="submit"]');
+    const button = form.querySelector('button[type="submit"]');
 
-        try {
-            button.disabled = true;
-            button.textContent = "Verifying administrator...";
+    try {
+        button.disabled = true;
+        button.textContent = "Signing in...";
 
-            await authReady;
+        await authReady;
 
-            const credential = await signInWithEmailAndPassword(
-                auth,
-                email,
-                password
+        const credential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        const user = credential.user;
+
+        await user.reload();
+
+        if (!user.emailVerified) {
+            throw new Error(
+                "Please verify your administrator email first."
             );
-
-            const user = credential.user;
-
-            await user.reload();
-            await user.getIdToken(true);
-
-            if (!user.emailVerified) {
-                await signOut(auth);
-
-                showMessage(
-                    "Please verify your administrator email first."
-                );
-                return;
-            }
-
-            button.textContent = "Checking permissions...";
-
-            const adminRef = doc(db, "admins", user.uid);
-            const adminSnapshot = await getDoc(adminRef);
-
-            if (!adminSnapshot.exists()) {
-                await signOut(auth);
-
-                showMessage("Administrator account not found.");
-                return;
-            }
-
-            const admin = adminSnapshot.data();
-
-            if (
-                admin.role !== "admin" ||
-                admin.active !== true ||
-                admin.email !== user.email
-            ) {
-                await signOut(auth);
-
-                showMessage("Administrator access denied.");
-                return;
-            }
-
-            window.location.replace("admin-dashboard.html");
-
-        } catch (error) {
-            console.error("Admin login error:", error);
-
-            const messages = {
-                "auth/invalid-credential":
-                    "Incorrect email or password.",
-
-                "auth/invalid-email":
-                    "Enter a valid email address.",
-
-                "auth/too-many-requests":
-                    "Too many attempts. Try again later.",
-
-                "auth/network-request-failed":
-                    "Check your internet connection.",
-
-                "permission-denied":
-                    "Database permission denied. Check Firestore rules."
-            };
-
-            showMessage(
-                messages[error.code] ||
-                "Administrator login failed."
-            );
-
-            if (auth.currentUser) {
-                await signOut(auth);
-            }
-
-        } finally {
-            button.disabled = false;
-            button.textContent = "Secure Administrator Login";
         }
-    });
-}
+
+        button.textContent = "Checking administrator access...";
+
+        // The document ID MUST be the Firebase Authentication UID.
+        const adminRef = doc(db, "admins", user.uid);
+        const adminSnapshot = await getDoc(adminRef);
+
+        if (!adminSnapshot.exists()) {
+            throw new Error(
+                "Administrator record not found for this account. Check the document ID in Firestore."
+            );
+        }
+
+        const admin = adminSnapshot.data();
+
+        if (admin.role !== "admin") {
+            throw new Error(
+                "Administrator role is incorrect in Firestore."
+            );
+        }
+
+        if (admin.active !== true) {
+            throw new Error(
+                "This administrator account is inactive."
+            );
+        }
+
+        if (
+            String(admin.email || "").trim().toLowerCase() !==
+            user.email.trim().toLowerCase()
+        ) {
+            throw new Error(
+                "The email in your Firestore administrator record does not match your login email."
+            );
+        }
+
+        showMessage("Administrator verified. Opening dashboard...", "success");
+
+        window.location.replace("admin-dashboard.html");
+
+    } catch (error) {
+        console.error("Administrator login error:", error);
+
+        if (auth.currentUser) {
+            await signOut(auth);
+        }
+
+        const errors = {
+            "auth/invalid-credential":
+                "Incorrect email or password.",
+
+            "auth/invalid-email":
+                "Please enter a valid email.",
+
+            "auth/too-many-requests":
+                "Too many attempts. Wait before trying again.",
+
+            "auth/network-request-failed":
+                "Check your internet connection.",
+
+            "permission-denied":
+                "Firestore permission denied. Check your security rules."
+        };
+
+        showMessage(
+            errors[error.code] || error.message ||
+            "Administrator login failed."
+        );
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Secure Administrator Login";
+    }
+});
