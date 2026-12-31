@@ -1,99 +1,318 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#102b50"
+    >
+
+    <meta
+        name="description"
+        content="Create your Always Tutor student account and access examinations after verification and approval."
+    >
 
     <title>Student Registration | Always Tutor</title>
 
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link
+        rel="stylesheet"
+        href="assets/css/style.css"
+    >
+
+    <style>
+
+        .register-container {
+            max-width: 520px;
+            margin: 45px auto;
+            padding: 0 15px;
+        }
+
+        .register-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 8px 25px #102b5012;
+        }
+
+        .register-card h1 {
+            color: var(--navy);
+            margin-top: 0;
+        }
+
+        .register-card button[type="submit"] {
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .register-card input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .register-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .register-links a {
+            color: var(--navy);
+            font-weight: bold;
+        }
+
+        .notice {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .notice.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .notice.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+
+            .register-container {
+                margin: 25px auto;
+            }
+
+            .register-card {
+                padding: 22px 18px;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-<header>
-    <div class="bar">
-        <a class="brand" href="index.html">Always Tutor</a>
-        <a href="login.html">Student Login</a>
-    </div>
-</header>
+    <!-- HEADER -->
 
-<main>
+    <header>
 
-<section class="panel narrow">
+        <div class="bar">
 
-    <h1>Create Student Account</h1>
+            <a
+                class="brand"
+                href="index.html"
+            >
+                Always Tutor
+            </a>
 
-    <p class="muted">
-        Register to access Always Tutor examinations.
-        Email verification and administrator approval are required.
-    </p>
+            <nav class="navlinks">
 
-    <form id="registerForm">
+                <a href="index.html">Home</a>
 
-        <label for="fullName">Full Name</label>
-        <input
-            id="fullName"
-            type="text"
-            maxlength="100"
-            required
-        >
+                <a href="login.html">Student Login</a>
 
-        <label for="email">Email Address</label>
-        <input
-            id="email"
-            type="email"
-            required
-        >
+            </nav>
 
-        <label for="phone">Phone Number</label>
-        <input
-            id="phone"
-            type="tel"
-            maxlength="25"
-            required
-        >
+        </div>
 
-        <label for="password">Password</label>
-        <input
-            id="password"
-            type="password"
-            minlength="8"
-            required
-        >
+    </header>
 
-        <label for="confirmPassword">Confirm Password</label>
-        <input
-            id="confirmPassword"
-            type="password"
-            minlength="8"
-            required
-        >
 
-        <div
-            id="registerMessage"
-            class="notice hidden"
-            role="status"
-            aria-live="polite"
-        ></div>
+    <!-- REGISTRATION -->
 
-        <button type="submit">
-            Create Account
-        </button>
+    <main>
 
-    </form>
+        <section class="register-container">
 
-    <p class="muted">
-        Already registered?
-        <a href="login.html">Login here</a>.
-    </p>
+            <div class="register-card">
 
-</section>
+                <h1>Create Student Account</h1>
 
-</main>
+                <p class="muted">
 
-<script type="module" src="assets/js/register.js"></script>
+                    Register to participate in examinations
+                    on Always Tutor.
+
+                </p>
+
+                <p class="muted">
+
+                    Email verification and administrator
+                    approval are required before examination access.
+
+                </p>
+
+
+                <form id="registerForm">
+
+                    <!-- FULL NAME -->
+
+                    <label for="fullName">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="fullName"
+                        name="fullName"
+                        placeholder="Enter your full name"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+
+
+                    <!-- EMAIL -->
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+
+
+                    <!-- PHONE -->
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter your phone number"
+                        maxlength="25"
+                        autocomplete="tel"
+                        required
+                    >
+
+
+                    <!-- PASSWORD -->
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <label for="confirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        placeholder="Confirm your password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+
+                    <!-- MESSAGE -->
+
+                    <div
+                        id="registerMessage"
+                        class="notice hidden"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+
+                    <!-- SUBMIT -->
+
+                    <button
+                        type="submit"
+                    >
+                        Create Account
+                    </button>
+
+                </form>
+
+
+                <div class="register-links">
+
+                    <p class="muted">
+
+                        Already have an account?
+
+                        <a href="login.html">
+                            Login here
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        © <span id="year"></span>
+        Always Tutor. All rights reserved.
+
+    </footer>
+
+
+    <!-- FOOTER YEAR -->
+
+    <script>
+
+        document.getElementById("year").textContent =
+            new Date().getFullYear();
+
+    </script>
+
+
+    <!-- REGISTRATION JAVASCRIPT -->
+
+    <script
+        type="module"
+        src="assets/js/register.js"
+    ></script>
 
 </body>
+
 </html>
