@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -45,19 +46,6 @@
             margin-top: 12px;
         }
 
-        .setup-box {
-            margin-top: 24px;
-            padding: 15px;
-            background: #f3f6fb;
-            border-radius: 10px;
-        }
-
-        .setup-box summary {
-            cursor: pointer;
-            font-weight: bold;
-            color: var(--navy);
-        }
-
         .password-wrap {
             position: relative;
         }
@@ -77,6 +65,10 @@
             color: var(--navy);
         }
 
+        #adminLoginMessage {
+            margin-top: 18px;
+        }
+
         @media(max-width:600px) {
             .admin-container {
                 margin: 25px 12px;
@@ -93,12 +85,16 @@
 
 <header>
     <div class="bar">
-        <a class="brand" href="index.html">Always Tutor</a>
+
+        <a class="brand" href="index.html">
+            Always Tutor
+        </a>
 
         <nav class="navlinks">
             <a href="index.html">Home</a>
             <a href="login.html">Student Login</a>
         </nav>
+
     </div>
 </header>
 
@@ -114,12 +110,15 @@
 
             <p class="muted">
                 Authorized administrators only.
-                Sign in to manage students and examinations.
+                Sign in to manage registered students,
+                approve accounts and manage examinations.
             </p>
 
             <form id="adminLoginForm">
 
-                <label for="email">Administrator Email</label>
+                <label for="email">
+                    Administrator Email
+                </label>
 
                 <input
                     type="email"
@@ -129,7 +128,9 @@
                     required
                 >
 
-                <label for="password">Password</label>
+                <label for="password">
+                    Password
+                </label>
 
                 <div class="password-wrap">
 
@@ -151,26 +152,6 @@
 
                 </div>
 
-                <details class="setup-box">
-                    <summary>First administrator setup</summary>
-
-                    <p class="muted">
-                        Only use this once, when creating the first
-                        administrator account.
-                    </p>
-
-                    <label for="bootstrapSecret">
-                        Private setup code
-                    </label>
-
-                    <input
-                        type="password"
-                        id="bootstrapSecret"
-                        autocomplete="off"
-                        placeholder="Enter your private setup code"
-                    >
-                </details>
-
                 <div
                     id="adminLoginMessage"
                     class="notice hidden"
@@ -184,8 +165,12 @@
 
             </form>
 
-            <p class="muted" style="text-align:center;margin-top:20px">
-                This area is restricted to authorized administrators.
+            <p
+                class="muted"
+                style="text-align:center;margin-top:20px"
+            >
+                This area is restricted to authorized
+                administrators.
             </p>
 
         </div>
@@ -205,18 +190,27 @@
 
     document.getElementById("togglePassword")
         .addEventListener("click", function () {
-            const input = document.getElementById("password");
 
-            input.type = input.type === "password"
-                ? "text"
-                : "password";
+            const input =
+                document.getElementById("password");
+
+            input.type =
+                input.type === "password"
+                    ? "text"
+                    : "password";
 
             this.textContent =
-                input.type === "password" ? "Show" : "Hide";
+                input.type === "password"
+                    ? "Show"
+                    : "Hide";
+
         });
 </script>
 
-<script type="module" src="assets/js/admin-login.js"></script>
+<script
+    type="module"
+    src="assets/js/admin-login.js"
+></script>
 
 </body>
 </html>
