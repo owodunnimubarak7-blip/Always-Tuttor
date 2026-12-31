@@ -1,9 +1,9 @@
 
 import {
     auth,
-    authReady,
-    functions
-} from "./firebase-config.js";
+    db,
+    authReady
+} from "./firebase.js";
 
 import {
     signInWithEmailAndPassword,
@@ -11,22 +11,20 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-    httpsCallable
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const form = document.getElementById("adminLoginForm");
 const message = document.getElementById("adminLoginMessage");
 
 function showMessage(text, type = "error") {
+    if (!message) return;
+
     message.textContent = text;
     message.className = `notice ${type}`;
     message.classList.remove("hidden");
 }
-
-const bootstrapFirstAdmin = httpsCallable(
-    functions,
-    "bootstrapFirstAdmin"
-);
 
 if (form) {
     form.addEventListener("submit", async (event) => {
@@ -36,9 +34,6 @@ if (form) {
             .value.trim().toLowerCase();
 
         const password = document.getElementById("password").value;
-
-        const secret = document.getElementById("bootstrapSecret")
-            .value.trim();
 
         const button = form.querySelector('button[type="submit"]');
 
@@ -56,51 +51,51 @@ if (form) {
 
             const user = credential.user;
 
+            await user.reload();
+            await user.getIdToken(true);
+
             if (!user.emailVerified) {
                 await signOut(auth);
 
                 showMessage(
-                    "Please verify your administrator email before continuing."
+                    "Please verify your administrator email first."
                 );
-
                 return;
             }
 
-            // Check trusted Firebase custom claim.
-            let tokenResult = await user.getIdTokenResult(true);
+            button.textContent = "Checking permissions...";
 
-            // First administrator setup, if no admin claim exists.
-            if (tokenResult.claims.admin !== true && secret) {
+            const adminRef = doc(db, "admins", user.uid);
+            const adminSnapshot = await getDoc(adminRef);
 
-                button.textContent = "Setting up administrator...";
-
-                await bootstrapFirstAdmin({
-                    secret: secret
-                });
-
-                await user.getIdToken(true);
-
-                tokenResult = await user.getIdTokenResult(true);
-            }
-
-            if (tokenResult.claims.admin !== true) {
+            if (!adminSnapshot.exists()) {
                 await signOut(auth);
 
-                showMessage(
-                    "Administrator access denied. This account does not have administrator privileges."
-                );
+                showMessage("Administrator account not found.");
+                return;
+            }
 
+            const admin = adminSnapshot.data();
+
+            if (
+                admin.role !== "admin" ||
+                admin.active !== true ||
+                admin.email !== user.email
+            ) {
+                await signOut(auth);
+
+                showMessage("Administrator access denied.");
                 return;
             }
 
             window.location.replace("admin-dashboard.html");
 
         } catch (error) {
-            console.error("Administrator login:", error);
+            console.error("Admin login error:", error);
 
             const messages = {
                 "auth/invalid-credential":
-                    "Incorrect administrator email or password.",
+                    "Incorrect email or password.",
 
                 "auth/invalid-email":
                     "Enter a valid email address.",
@@ -109,24 +104,14 @@ if (form) {
                     "Too many attempts. Try again later.",
 
                 "auth/network-request-failed":
-                    "Network error. Check your internet connection.",
+                    "Check your internet connection.",
 
                 "permission-denied":
-                    "Administrator authorization failed.",
-
-                "functions/permission-denied":
-                    "Invalid setup code or unauthorized administrator.",
-
-                "functions/failed-precondition":
-                    "First administrator setup has already been completed or cannot proceed.",
-
-                "functions/unavailable":
-                    "Administrator service is unavailable. Check deployment and billing."
+                    "Database permission denied. Check Firestore rules."
             };
 
             showMessage(
                 messages[error.code] ||
-                error.message ||
                 "Administrator login failed."
             );
 
