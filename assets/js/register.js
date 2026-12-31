@@ -1,10 +1,11 @@
 
-import { auth, db } from "./firebase.js";
+import { auth, db, authReady } from "./firebase.js";
 
 import {
     createUserWithEmailAndPassword,
+    updateProfile,
     sendEmailVerification,
-    updateProfile
+    signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -17,10 +18,8 @@ const form = document.getElementById("registerForm");
 const message = document.getElementById("registerMessage");
 
 function showMessage(text, type = "error") {
-    if (!message) return;
-
     message.textContent = text;
-    message.className = "notice " + type;
+    message.className = `notice ${type}`;
     message.classList.remove("hidden");
 }
 
@@ -28,31 +27,21 @@ if (form) {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const fullName =
-            document.getElementById("fullName").value.trim();
+        const fullName = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        const phone = document.getElementById("phone").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
 
-        const email =
-            document.getElementById("email").value.trim().toLowerCase();
-
-        const phone =
-            document.getElementById("phone").value.trim();
-
-        const password =
-            document.getElementById("password").value;
-
-        const confirmPassword =
-            document.getElementById("confirmPassword").value;
-
-        const submitButton =
-            form.querySelector('button[type="submit"]');
+        const button = form.querySelector('button[type="submit"]');
 
         if (!fullName || !email || !phone || !password) {
             showMessage("Please complete all fields.");
             return;
         }
 
-        if (password.length < 6) {
-            showMessage("Password must contain at least 6 characters.");
+        if (password.length < 8) {
+            showMessage("Password must contain at least 8 characters.");
             return;
         }
 
@@ -62,44 +51,43 @@ if (form) {
         }
 
         try {
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = "Creating account...";
-            }
+            await authReady;
 
-            // Create Firebase account
-            const credential =
-                await createUserWithEmailAndPassword(
-                    auth,
-                    email,
-                    password
-                );
+            button.disabled = true;
+            button.textContent = "Creating account...";
+
+            const credential = await createUserWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
 
             const user = credential.user;
 
-            // Save student's display name
             await updateProfile(user, {
                 displayName: fullName
             });
 
-            // Create student profile in Firestore
             await setDoc(doc(db, "users", user.uid), {
                 uid: user.uid,
-                fullName: fullName,
-                email: email,
-                phone: phone,
+                fullName,
+                email,
+                phone,
+
                 role: "student",
                 approved: false,
                 emailVerified: false,
                 status: "pending",
+
                 createdAt: serverTimestamp()
             });
 
-            // Send verification email
             await sendEmailVerification(user);
 
+            await signOut(auth);
+
             showMessage(
-                "Account created successfully! Please check your email and click the verification link. Your examination access will remain pending until an administrator approves your account.",
+                "Registration successful! Check your email and verify your address. Your account will remain pending until the administrator approves it.",
                 "success"
             );
 
@@ -108,41 +96,33 @@ if (form) {
         } catch (error) {
             console.error("Registration error:", error);
 
-            let errorText = "Registration failed. Please try again.";
+            const messages = {
+                "auth/email-already-in-use":
+                    "This email already has an account. Please log in.",
 
-            switch (error.code) {
-                case "auth/email-already-in-use":
-                    errorText = "This email already has an account. Please log in.";
-                    break;
+                "auth/invalid-email":
+                    "Please enter a valid email address.",
 
-                case "auth/invalid-email":
-                    errorText = "Please enter a valid email address.";
-                    break;
+                "auth/weak-password":
+                    "Your password is too weak.",
 
-                case "auth/weak-password":
-                    errorText = "Please choose a stronger password.";
-                    break;
+                "auth/network-request-failed":
+                    "Network error. Check your internet connection.",
 
-                case "auth/api-key-not-valid":
-                    errorText = "Firebase API key is invalid. Check your Firebase configuration.";
-                    break;
+                "permission-denied":
+                    "Database permission denied. Please contact the administrator."
+            };
 
-                case "auth/network-request-failed":
-                    errorText = "Network error. Check your internet connection.";
-                    break;
-
-                case "permission-denied":
-                    errorText = "Firestore permission denied. Check your database security rules.";
-                    break;
-            }
-
-            showMessage(errorText);
+            showMessage(
+                messages[error.code] ||
+                error.message ||
+                "Registration failed."
+            );
 
         } finally {
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.textContent = "Create Account";
-            }
+            button.disabled = false;
+            button.textContent = "Create Account";
         }
     });
 }
+p
