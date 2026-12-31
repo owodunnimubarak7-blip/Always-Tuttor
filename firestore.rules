@@ -10,17 +10,23 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && request.auth.token.admin == true;
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin"
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
+    match /admins/{adminId} {
+      allow get: if signedIn() && request.auth.uid == adminId;
+      allow list, write: if false;
     }
 
     match /users/{userId} {
+      allow get: if isAdmin() ||
+        (signedIn() && request.auth.uid == userId);
 
-      // Administrators can read all user profiles.
-      // Students can only read their own.
-      allow get, list: if isAdmin()
-        || (signedIn() && request.auth.uid == userId);
+      allow list: if isAdmin();
 
-      // Public registration creates student accounts only.
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
@@ -29,26 +35,42 @@ service cloud.firestore {
         && request.resource.data.status == "pending"
         && request.resource.data.email == request.auth.token.email;
 
-      // Students can only update email verification.
-      // Admin approval is handled by Cloud Functions.
-      allow update: if signedIn()
+      allow update: if (
+        signedIn()
         && request.auth.uid == userId
-        && request.resource.data
-          .diff(resource.data)
-          .affectedKeys()
+        && request.auth.token.email_verified == true
+        && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(["emailVerified"])
-        && request.resource.data.emailVerified == true;
+        && request.resource.data.emailVerified == true
+      ) || (
+        isAdmin()
+        && resource.data.role == "student"
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            "approved", "status",
+            "approvedAt", "approvedBy",
+            "rejectedAt", "rejectedBy",
+            "suspendedAt", "suspendedBy"
+          ])
+        && (
+          request.resource.data.status != "approved"
+          || (
+            request.resource.data.approved == true
+            && resource.data.emailVerified == true
+          )
+        )
+      );
 
-      // No direct deletion from the client.
       allow delete: if false;
     }
 
-    // Protect administrator bootstrap records.
     match /system/{document=**} {
       allow read, write: if false;
     }
 
-    // Everything else is denied until explicitly configured.
     match /{document=**} {
       allow read, write: if false;
     }
