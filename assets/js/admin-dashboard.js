@@ -2,9 +2,8 @@
 import {
     auth,
     db,
-    functions,
     authReady
-} from "./firebase-config.js";
+} from "./firebase.js";
 
 import {
     onAuthStateChanged,
@@ -15,12 +14,12 @@ import {
     collection,
     getDocs,
     query,
-    where
+    where,
+    doc,
+    getDoc,
+    updateDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-import {
-    httpsCallable
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
 
 const table = document.getElementById("studentsTable");
 const searchInput = document.getElementById("searchStudents");
@@ -30,43 +29,59 @@ const message = document.getElementById("dashboardMessage");
 let students = [];
 let busy = false;
 
-const approveStudent = httpsCallable(functions, "approveStudent");
-const rejectStudent = httpsCallable(functions, "rejectStudent");
-const suspendStudent = httpsCallable(functions, "suspendStudent");
-const reactivateStudent = httpsCallable(functions, "reactivateStudent");
-
 function showMessage(text, type = "notice") {
     message.textContent = text;
     message.className = `notice ${type}`;
     message.classList.remove("hidden");
 }
 
+async function verifyAdmin(user) {
+    await user.reload();
+    await user.getIdToken(true);
+
+    if (!user.emailVerified) {
+        throw new Error("Administrator email is not verified.");
+    }
+
+    const snapshot = await getDoc(
+        doc(db, "admins", user.uid)
+    );
+
+    if (!snapshot.exists()) {
+        throw new Error("Administrator record not found.");
+    }
+
+    const admin = snapshot.data();
+
+    if (
+        admin.role !== "admin" ||
+        admin.active !== true ||
+        admin.email !== user.email
+    ) {
+        throw new Error("Administrator access denied.");
+    }
+}
+
 function updateStatistics() {
-    const total = students.length;
+    document.getElementById("totalStudents").textContent =
+        students.length;
 
-    const pending = students.filter(
-        student => student.status === "pending"
-    ).length;
+    document.getElementById("pendingStudents").textContent =
+        students.filter(s => s.status === "pending").length;
 
-    const approved = students.filter(
-        student => student.status === "approved" &&
-                   student.approved === true
-    ).length;
+    document.getElementById("approvedStudents").textContent =
+        students.filter(s => s.status === "approved").length;
 
-    const restricted = students.filter(
-        student => ["rejected", "suspended"].includes(student.status)
-    ).length;
-
-    document.getElementById("totalStudents").textContent = total;
-    document.getElementById("pendingStudents").textContent = pending;
-    document.getElementById("approvedStudents").textContent = approved;
-    document.getElementById("restrictedStudents").textContent = restricted;
+    document.getElementById("restrictedStudents").textContent =
+        students.filter(s =>
+            ["rejected", "suspended"].includes(s.status)
+        ).length;
 }
 
 function createCell(value) {
-    const td = document.createElement("td");
-    td.textContent = value || "—";
-    return td;
+    const cell = document.createElement("td");
+    cell.textContent = value || "—";
+    return cell;
 }
 
 function createButton(label, className, callback) {
@@ -82,11 +97,12 @@ function createButton(label, className, callback) {
 }
 
 function renderStudents() {
-    const search = searchInput.value.toLowerCase().trim();
+    if (!table) return;
+
+    const search = searchInput.value.trim().toLowerCase();
     const filter = statusFilter.value;
 
     const filtered = students.filter(student => {
-
         const matchesSearch = [
             student.fullName,
             student.email,
@@ -95,10 +111,8 @@ function renderStudents() {
             String(value || "").toLowerCase().includes(search)
         );
 
-        const matchesStatus =
-            filter === "all" || student.status === filter;
-
-        return matchesSearch && matchesStatus;
+        return matchesSearch &&
+            (filter === "all" || student.status === filter);
     });
 
     table.replaceChildren();
@@ -121,26 +135,20 @@ function renderStudents() {
     }
 
     filtered.forEach(student => {
-
         const row = document.createElement("tr");
 
         row.appendChild(createCell(student.fullName));
         row.appendChild(createCell(student.email));
         row.appendChild(createCell(student.phone));
-
-        const verifiedCell = createCell(
+        row.appendChild(createCell(
             student.emailVerified ? "Verified" : "Not verified"
-        );
-
-        row.appendChild(verifiedCell);
+        ));
 
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
 
-        badge.className =
-            `status status-${student.status || "pending"}`;
-
-        badge.textContent = student.status || "pending";
+        badge.className = `status status-${student.status}`;
+        badge.textContent = student.status;
 
         statusCell.appendChild(badge);
         row.appendChild(statusCell);
@@ -148,54 +156,32 @@ function renderStudents() {
         const actions = document.createElement("td");
 
         if (student.status === "pending") {
-
             actions.appendChild(createButton(
                 "Approve",
                 "approve-button",
-                () => performAction(
-                    approveStudent,
-                    student.uid,
-                    "Student approved."
-                )
+                () => performAction(student, "approved")
             ));
 
             actions.appendChild(createButton(
                 "Reject",
                 "reject-button",
-                () => performAction(
-                    rejectStudent,
-                    student.uid,
-                    "Student rejected."
-                )
+                () => performAction(student, "rejected")
             ));
-
         } else if (student.status === "approved") {
-
             actions.appendChild(createButton(
                 "Suspend",
                 "suspend-button",
-                () => performAction(
-                    suspendStudent,
-                    student.uid,
-                    "Student suspended."
-                )
+                () => performAction(student, "suspended")
             ));
-
         } else if (
             student.status === "suspended" ||
             student.status === "rejected"
         ) {
-
             actions.appendChild(createButton(
                 "Reactivate",
                 "reactivate-button",
-                () => performAction(
-                    reactivateStudent,
-                    student.uid,
-                    "Student reactivated."
-                )
+                () => performAction(student, "approved")
             ));
-
         }
 
         row.appendChild(actions);
@@ -207,36 +193,21 @@ function renderStudents() {
 }
 
 async function loadStudents() {
-
     if (busy) return;
 
     busy = true;
 
     try {
-        const currentUser = auth.currentUser;
-
-        if (!currentUser) {
-            throw new Error("Administrator session not found.");
-        }
-
-        // Confirm administrator privileges with Firebase.
-        const token = await currentUser.getIdTokenResult(true);
-
-        if (token.claims.admin !== true) {
-            throw new Error("Administrator access denied.");
-        }
-
-        // Retrieve student profiles only.
-        const studentQuery = query(
-            collection(db, "users"),
-            where("role", "==", "student")
+        const result = await getDocs(
+            query(
+                collection(db, "users"),
+                where("role", "==", "student")
+            )
         );
 
-        const snapshot = await getDocs(studentQuery);
-
-        students = snapshot.docs.map(document => ({
-            uid: document.id,
-            ...document.data()
+        students = result.docs.map(item => ({
+            uid: item.id,
+            ...item.data()
         }));
 
         updateStatistics();
@@ -245,108 +216,121 @@ async function loadStudents() {
         showMessage("Student records loaded successfully.", "success");
 
     } catch (error) {
-        console.error("Loading students:", error);
-
-        showMessage(
-            error.message || "Unable to load student records.",
-            "error"
-        );
+        console.error(error);
+        showMessage(error.message, "error");
 
     } finally {
         busy = false;
     }
 }
 
-
-async function performAction(action, uid, successMessage) {
-
+async function performAction(student, newStatus) {
     if (busy) return;
 
-    const confirmed = window.confirm(
-        "Are you sure you want to perform this action?"
-    );
-
-    if (!confirmed) return;
-
-    try {
-        busy = true;
-
-        await action({ uid });
-
-        showMessage(successMessage, "success");
-
-    } catch (error) {
-        console.error("Student management error:", error);
-
+    if (
+        newStatus === "approved" &&
+        student.emailVerified !== true
+    ) {
         showMessage(
-            error.message || "The operation failed.",
+            "This student must verify their email before approval.",
             "error"
         );
+        return;
+    }
+
+    if (!confirm(
+        `Are you sure you want to ${newStatus} ${student.fullName}?`
+    )) return;
+
+    busy = true;
+
+    try {
+        const user = auth.currentUser;
+
+        if (!user) throw new Error("Session expired.");
+
+        await verifyAdmin(user);
+
+        const updates = {
+            approved: newStatus === "approved",
+            status: newStatus
+        };
+
+        const actionNames = {
+            approved: "approved",
+            rejected: "rejected",
+            suspended: "suspended"
+        };
+
+        const timestampFields = {
+            approved: "approvedAt",
+            rejected: "rejectedAt",
+            suspended: "suspendedAt"
+        };
+
+        const actorFields = {
+            approved: "approvedBy",
+            rejected: "rejectedBy",
+            suspended: "suspendedBy"
+        };
+
+        updates[timestampFields[newStatus]] = serverTimestamp();
+        updates[actorFields[newStatus]] = user.uid;
+
+        await updateDoc(
+            doc(db, "users", student.uid),
+            updates
+        );
+
+        showMessage(
+            `Student ${actionNames[newStatus]} successfully.`,
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Student management:", error);
+        showMessage(error.message, "error");
 
     } finally {
         busy = false;
+        await loadStudents();
     }
-
-    await loadStudents();
 }
 
+if (searchInput) {
+    searchInput.addEventListener("input", renderStudents);
+}
 
-
-// SEARCH AND FILTER
-
-searchInput.addEventListener("input", renderStudents);
-statusFilter.addEventListener("change", renderStudents);
+if (statusFilter) {
+    statusFilter.addEventListener("change", renderStudents);
+}
 
 document.getElementById("refreshButton")
-    .addEventListener("click", loadStudents);
-
-
-// LOGOUT
+    ?.addEventListener("click", loadStudents);
 
 document.getElementById("logoutButton")
-    .addEventListener("click", async () => {
-
-        if (!window.confirm("Are you sure you want to log out?")) {
-            return;
-        }
+    ?.addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to log out?")) return;
 
         await signOut(auth);
-
         window.location.replace("admin-login.html");
     });
 
-
-// AUTHENTICATION GUARD
-
 await authReady;
 
-onAuthStateChanged(auth, async (user) => {
-
+onAuthStateChanged(auth, async user => {
     if (!user) {
         window.location.replace("admin-login.html");
         return;
     }
 
     try {
-        const token = await user.getIdTokenResult(true);
-
-        if (
-            !user.emailVerified ||
-            token.claims.admin !== true
-        ) {
-            await signOut(auth);
-
-            window.location.replace("admin-login.html");
-            return;
-        }
-
+        await verifyAdmin(user);
         await loadStudents();
 
     } catch (error) {
-        console.error("Admin verification:", error);
-
+        console.error(error);
         await signOut(auth);
-
         window.location.replace("admin-login.html");
     }
 });
