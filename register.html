@@ -2,164 +2,96 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register | Always Tutor</title>
-<link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | Always Tutor</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
 
 <header>
-  <div class="bar">
-    <a class="brand" href="index.html">Always Tutor</a>
-    <a href="login.html">Login</a>
-  </div>
+    <div class="bar">
+        <a class="brand" href="index.html">Always Tutor</a>
+        <a href="login.html">Student Login</a>
+    </div>
 </header>
 
 <main>
 
 <section class="panel narrow">
 
-<h1>Create Participant Account</h1>
+    <h1>Create Student Account</h1>
 
-<p class="muted">
-Registration is public. Examination access requires
-email verification and administrator approval.
-</p>
+    <p class="muted">
+        Register to access Always Tutor examinations.
+        Email verification and administrator approval are required.
+    </p>
 
-<form id="registerForm">
+    <form id="registerForm">
 
-<label>Full Name</label>
-<input id="fullName" required maxlength="100">
+        <label for="fullName">Full Name</label>
+        <input
+            id="fullName"
+            type="text"
+            maxlength="100"
+            required
+        >
 
-<label>Email Address</label>
-<input id="email" type="email" required>
+        <label for="email">Email Address</label>
+        <input
+            id="email"
+            type="email"
+            required
+        >
 
-<label>Phone Number</label>
-<input id="phone" type="tel" required maxlength="25">
+        <label for="phone">Phone Number</label>
+        <input
+            id="phone"
+            type="tel"
+            maxlength="25"
+            required
+        >
 
-<label>Password</label>
-<input id="password" type="password" minlength="8" required>
+        <label for="password">Password</label>
+        <input
+            id="password"
+            type="password"
+            minlength="8"
+            required
+        >
 
-<label>Confirm Password</label>
-<input id="confirm" type="password" minlength="8" required>
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+            id="confirmPassword"
+            type="password"
+            minlength="8"
+            required
+        >
 
-<button id="submit" type="submit">
-Create Account
-</button>
+        <div
+            id="registerMessage"
+            class="notice hidden"
+            role="status"
+            aria-live="polite"
+        ></div>
 
-</form>
+        <button type="submit">
+            Create Account
+        </button>
 
-<p id="message" class="notice" role="status"></p>
+    </form>
+
+    <p class="muted">
+        Already registered?
+        <a href="login.html">Login here</a>.
+    </p>
 
 </section>
 
 </main>
-
-<script type="module">
-
-import {
-  auth,
-  db,
-  authReady
-} from "./firebase-config.js";
-
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-  sendEmailVerification,
-  signOut
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-  doc,
-  setDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-await authReady;
-
-const form = document.querySelector("#registerForm");
-const msg = document.querySelector("#message");
-const btn = document.querySelector("#submit");
-
-form.addEventListener("submit", async (e) => {
-
-  e.preventDefault();
-
-  msg.textContent = "Creating account...";
-  btn.disabled = true;
-
-  try {
-
-    const fullName =
-      document.querySelector("#fullName").value.trim();
-
-    const email =
-      document.querySelector("#email").value.trim().toLowerCase();
-
-    const phone =
-      document.querySelector("#phone").value.trim();
-
-    const password =
-      document.querySelector("#password").value;
-
-    const confirm =
-      document.querySelector("#confirm").value;
-
-    if (password !== confirm) {
-      throw new Error("Passwords do not match.");
-    }
-
-    const cred = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    await updateProfile(cred.user, {
-      displayName: fullName
-    });
-
-    await setDoc(
-      doc(db, "users", cred.user.uid),
-      {
-        uid: cred.user.uid,
-        fullName,
-        email,
-        phone,
-        role: "student",
-        status: "pending",
-        createdAt: serverTimestamp()
-      }
-    );
-
-    await sendEmailVerification(cred.user);
-
-    await signOut(auth);
-
-    msg.textContent =
-      "Account created successfully. Check your email for verification. After verification, wait for administrator approval.";
-
-    msg.className = "notice success";
-
-    form.reset();
-
-  } catch (err) {
-
-    msg.textContent = err.message;
-    msg.className = "notice error";
-
-  } finally {
-
-    btn.disabled = false;
-
-  }
-
-});
-
-</script>
 
 <script type="module" src="assets/js/register.js"></script>
 
