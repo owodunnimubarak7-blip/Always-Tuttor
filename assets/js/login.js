@@ -7,121 +7,139 @@ import {
 
 import {
     signInWithEmailAndPassword,
+    reload,
     signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
     doc,
-    getDoc
+    getDoc,
+    updateDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const form = document.getElementById("adminLoginForm");
-const message = document.getElementById("adminLoginMessage");
+const form = document.getElementById("loginForm");
+const message = document.getElementById("loginMessage");
 
 function showMessage(text, type = "error") {
-    if (!message) return;
-
     message.textContent = text;
     message.className = `notice ${type}`;
     message.classList.remove("hidden");
 }
 
-if (form) {
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+form?.addEventListener("submit", async event => {
+    event.preventDefault();
 
-        const email = document.getElementById("email")
-            .value.trim().toLowerCase();
+    const email = document.getElementById("email")
+        .value.trim().toLowerCase();
 
-        const password = document.getElementById("password").value;
+    const password = document.getElementById("password").value;
 
-        const button = form.querySelector('button[type="submit"]');
+    const button = form.querySelector('button[type="submit"]');
 
-        try {
-            button.disabled = true;
-            button.textContent = "Verifying administrator...";
+    try {
+        button.disabled = true;
+        button.textContent = "Signing in...";
 
-            await authReady;
+        await authReady;
 
-            const credential = await signInWithEmailAndPassword(
-                auth,
-                email,
-                password
-            );
+        const credential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
 
-            const user = credential.user;
+        const user = credential.user;
 
-            await user.reload();
-            await user.getIdToken(true);
+        await reload(user);
+        await user.getIdToken(true);
 
-            if (!user.emailVerified) {
-                await signOut(auth);
-
-                showMessage(
-                    "Please verify your administrator email first."
-                );
-                return;
-            }
-
-            button.textContent = "Checking permissions...";
-
-            const adminRef = doc(db, "admins", user.uid);
-            const adminSnapshot = await getDoc(adminRef);
-
-            if (!adminSnapshot.exists()) {
-                await signOut(auth);
-
-                showMessage("Administrator account not found.");
-                return;
-            }
-
-            const admin = adminSnapshot.data();
-
-            if (
-                admin.role !== "admin" ||
-                admin.active !== true ||
-                admin.email !== user.email
-            ) {
-                await signOut(auth);
-
-                showMessage("Administrator access denied.");
-                return;
-            }
-
-            window.location.replace("admin-dashboard.html");
-
-        } catch (error) {
-            console.error("Admin login error:", error);
-
-            const messages = {
-                "auth/invalid-credential":
-                    "Incorrect email or password.",
-
-                "auth/invalid-email":
-                    "Enter a valid email address.",
-
-                "auth/too-many-requests":
-                    "Too many attempts. Try again later.",
-
-                "auth/network-request-failed":
-                    "Check your internet connection.",
-
-                "permission-denied":
-                    "Database permission denied. Check Firestore rules."
-            };
+        if (!user.emailVerified) {
+            await signOut(auth);
 
             showMessage(
-                messages[error.code] ||
-                "Administrator login failed."
+                "Please verify your email address before logging in."
             );
-
-            if (auth.currentUser) {
-                await signOut(auth);
-            }
-
-        } finally {
-            button.disabled = false;
-            button.textContent = "Secure Administrator Login";
+            return;
         }
-    });
-}
+
+        const userRef = doc(db, "users", user.uid);
+        const snapshot = await getDoc(userRef);
+
+        if (!snapshot.exists()) {
+            await signOut(auth);
+
+            showMessage("Student profile not found.");
+            return;
+        }
+
+        const profile = snapshot.data();
+
+        if (profile.role !== "student") {
+            await signOut(auth);
+
+            showMessage("This login is for student accounts only.");
+            return;
+        }
+
+        if (profile.emailVerified !== true) {
+            await updateDoc(userRef, {
+                emailVerified: true
+            });
+        }
+
+        if (
+            profile.status === "suspended" ||
+            profile.status === "rejected"
+        ) {
+            await signOut(auth);
+
+            showMessage(
+                `Your account is currently ${profile.status}. Contact the administrator.`
+            );
+            return;
+        }
+
+        if (
+            profile.approved !== true ||
+            profile.status !== "approved"
+        ) {
+            await signOut(auth);
+
+            showMessage(
+                "Your email is verified, but your account is awaiting administrator approval.",
+                "notice"
+            );
+            return;
+        }
+
+        window.location.replace("student/dashboard.html");
+
+    } catch (error) {
+        console.error("Student login:", error);
+
+        const errors = {
+            "auth/invalid-credential":
+                "Incorrect email or password.",
+
+            "auth/invalid-email":
+                "Enter a valid email address.",
+
+            "auth/too-many-requests":
+                "Too many attempts. Try again later.",
+
+            "auth/network-request-failed":
+                "Check your internet connection.",
+
+            "permission-denied":
+                "Database access denied."
+        };
+
+        showMessage(
+            errors[error.code] || "Login failed. Please try again."
+        );
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login";
+    }
+});
