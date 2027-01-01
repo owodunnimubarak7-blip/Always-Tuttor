@@ -23,17 +23,17 @@ import { getFirestore } from
 
 const firebaseConfig = {
 
-  apiKey: "YOUR_FIREBASE_API_KEY",
+  apiKey: "AIzaSyArrJSmhfCJeUu7wZZOsVntDDUO1JjIWE8",
 
   authDomain: "always-tutor.firebaseapp.com",
 
   projectId: "always-tutor",
 
-  storageBucket: "YOUR_FIREBASE_STORAGE_BUCKET",
+  storageBucket: "always-tutor.firebasestorage.app",
 
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  messagingSenderId: "561098807933",
 
-  appId: "YOUR_FIREBASE_APP_ID"
+  appId: "1:561098807933:web:1a707e7bbf81ecc6286f14"
 
 };
 
