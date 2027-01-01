@@ -1,54 +1,47 @@
 
-import { auth } from "./firebase-config.js";
+import { auth, authReady } from "./firebase.js";
 
 import {
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-import {
-  initializeAuthPersistence,
-  showAuthMessage,
-  clearAuthMessage,
-  getFriendlyAuthError,
-  setButtonLoading
-} from "./auth.js";
+
+const form = document.getElementById("resetForm");
+const emailInput = document.getElementById("email");
+const button = document.getElementById("resetButton");
+const buttonText = document.getElementById("resetButtonText");
+const message = document.getElementById("resetMessage");
 
 
-const form =
-  document.getElementById("resetForm");
-
-const message =
-  document.getElementById("resetMessage");
-
-const button =
-  document.getElementById("resetButton");
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = `login-message show ${type}`;
+}
 
 
 form.addEventListener("submit", async event => {
 
   event.preventDefault();
 
-  clearAuthMessage(message);
+  const email = emailInput.value.trim().toLowerCase();
 
-  const email =
-    document.getElementById("email").value.trim();
+  if (!emailInput.validity.valid || !email) {
+    showMessage("Enter a valid email address.", "error");
+    return;
+  }
 
-  setButtonLoading(
-    button,
-    true,
-    "Send reset link"
-  );
-
+  button.disabled = true;
+  button.classList.add("loading");
+  buttonText.textContent = "Sending...";
 
   try {
 
-    await initializeAuthPersistence();
+    await authReady;
 
     await sendPasswordResetEmail(auth, email);
 
-    showAuthMessage(
-      message,
-      "If an account exists for that email address, a password reset email will be sent. Please check your inbox and spam folder.",
+    showMessage(
+      "If an account exists for that address, a password reset email will be sent. Check your inbox and spam folder.",
       "success"
     );
 
@@ -58,19 +51,23 @@ form.addEventListener("submit", async event => {
 
     console.error("Password reset error:", error);
 
-    showAuthMessage(
-      message,
-      getFriendlyAuthError(error),
+    const errors = {
+      "auth/invalid-email": "Enter a valid email address.",
+      "auth/too-many-requests": "Too many requests. Please wait and try again.",
+      "auth/network-request-failed": "Check your internet connection.",
+      "auth/unauthorized-domain": "This domain is not authorised in Firebase."
+    };
+
+    showMessage(
+      errors[error.code] || "Unable to process your request. Please try again.",
       "error"
     );
 
   } finally {
 
-    setButtonLoading(
-      button,
-      false,
-      "Send reset link"
-    );
+    button.disabled = false;
+    button.classList.remove("loading");
+    buttonText.textContent = "Send reset link";
 
   }
 
