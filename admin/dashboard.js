@@ -1,9 +1,12 @@
 
-import { auth, functions } from "../firebase-config.js";
+import { db } from "../firebase-config.js";
 
 import {
-  httpsCallable
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
+  collection,
+  getDocs,
+  query,
+  where
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
   requireAdmin,
@@ -11,19 +14,24 @@ import {
 } from "./admin.js";
 
 
-const message = document.getElementById("message");
-const logout = document.getElementById("logout");
+const $ = id => document.getElementById(id);
+
+const message = $("message");
+const logout = $("logout");
 
 
 function showError(error) {
+
   message.textContent =
     error.message || "Unable to load dashboard.";
 
   message.className = "admin-message show error";
+
 }
 
 
 logout.addEventListener("click", async () => {
+
   logout.disabled = true;
 
   try {
@@ -32,7 +40,19 @@ logout.addEventListener("click", async () => {
     showError(error);
     logout.disabled = false;
   }
+
 });
+
+
+async function countCollection(name) {
+
+  const snapshot = await getDocs(
+    collection(db, name)
+  );
+
+  return snapshot.size;
+
+}
 
 
 async function loadDashboard() {
@@ -41,39 +61,48 @@ async function loadDashboard() {
 
     const user = await requireAdmin();
 
-    document.getElementById("adminName").textContent =
+    $("adminName").textContent =
       `Signed in as ${user.displayName || user.email}`;
 
-    const getStats = httpsCallable(
-      functions,
-      "getDashboardStats"
+    const studentQuery = query(
+      collection(db, "users"),
+      where("role", "==", "student")
     );
 
-    const response = await getStats({});
+    const studentsSnapshot = await getDocs(studentQuery);
 
-    const stats = response.data;
+    const students = studentsSnapshot.docs.map(
+      item => item.data()
+    );
 
-    document.getElementById("participants").textContent =
-      stats.totalParticipants ?? 0;
+    const pending = students.filter(
+      student => student.status === "pending"
+    ).length;
 
-    document.getElementById("pending").textContent =
-      stats.pendingParticipants ?? 0;
+    const [
+      subjects,
+      questions,
+      exams,
+      attempts
+    ] = await Promise.all([
 
-    document.getElementById("subjects").textContent =
-      stats.totalSubjects ?? 0;
+      countCollection("subjects"),
+      countCollection("questions"),
+      countCollection("exams"),
+      countCollection("attempts")
 
-    document.getElementById("questions").textContent =
-      stats.totalQuestions ?? 0;
+    ]);
 
-    document.getElementById("exams").textContent =
-      stats.totalExams ?? 0;
-
-    document.getElementById("attempts").textContent =
-      stats.totalAttempts ?? 0;
+    $("participants").textContent = students.length;
+    $("pending").textContent = pending;
+    $("subjects").textContent = subjects;
+    $("questions").textContent = questions;
+    $("exams").textContent = exams;
+    $("attempts").textContent = attempts;
 
   } catch (error) {
 
-    console.error("Admin dashboard error:", error);
+    console.error("Dashboard error:", error);
     showError(error);
 
   }
