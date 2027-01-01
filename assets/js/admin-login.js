@@ -53,14 +53,24 @@ form?.addEventListener("submit", async (event) => {
 
         button.textContent = "Checking administrator access...";
 
-        // Use the same trusted custom claim checked by the
-        // administrator dashboard and protected Cloud Functions.
-        const tokenResult = await user.getIdTokenResult(true);
+        // Match the administrator dashboard and Firestore rules:
+        // the administrator record is keyed by the Firebase Auth UID.
+        const adminSnapshot = await getDoc(
+            doc(db, "admins", user.uid)
+        );
 
-        if (tokenResult.claims.admin !== true) {
-            throw new Error(
-                "This account does not have administrator access. Please contact the system owner."
-            );
+        if (!adminSnapshot.exists()) {
+            throw new Error("Administrator record not found for this account.");
+        }
+
+        const admin = adminSnapshot.data();
+        if (
+            admin.role !== "admin" ||
+            admin.active !== true ||
+            String(admin.email || "").trim().toLowerCase() !==
+                String(user.email || "").trim().toLowerCase()
+        ) {
+            throw new Error("Administrator access denied. Check that your administrator record is active.");
         }
 
         showMessage("Administrator verified. Opening dashboard...", "success");
