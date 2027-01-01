@@ -1,23 +1,9 @@
-
+const crypto = require("crypto");
 const { initializeApp } = require("firebase-admin/app");
-
-const {
-    getAuth
-} = require("firebase-admin/auth");
-
-const {
-    getFirestore,
-    FieldValue
-} = require("firebase-admin/firestore");
-
-const {
-    onCall,
-    HttpsError
-} = require("firebase-functions/v2/https");
-
-const {
-    defineSecret
-} = require("firebase-functions/params");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { defineSecret } = require("firebase-functions/params");
 
 initializeApp();
 
@@ -26,37 +12,98 @@ const db = getFirestore();
 
 const REGION = "europe-west1";
 
-// Change this to the email address you choose
-// for your first administrator.
+// Change this to the email address you choose for your first administrator.
 const FIRST_ADMIN_EMAIL = "owodunnimubarak7@gmail.com";
 
 const bootstrapSecret = defineSecret("ADMIN_BOOTSTRAP_SECRET");
 
+// ------------------------------------------
+// HELPERS
+// ------------------------------------------
 
-// ------------------------------------------
-// ADMINISTRATOR AUTHORIZATION
-// ------------------------------------------
+function normalizeUid(rawUid) {
+    if (typeof rawUid !== "string") {
+        throw new HttpsError("invalid-argument", "A valid student UID is required.");
+    }
+    const uid = rawUid.trim();
+    if (!uid) {
+        throw new HttpsError("invalid-argument", "A valid student UID is required.");
+    }
+    return uid;
+}
+
+function timingSafeEquals(a, b) {
+    if (typeof a !== "string" || typeof b !== "string") return false;
+    const bufA = Buffer.from(a, "utf8");
+    const bufB = Buffer.from(b, "utf8");
+    if (bufA.length !== bufB.length) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+}
+
+async function getAuthUserOrNotFound(uid, notFoundMessage = "Account not found.") {
+    try {
+        return await auth.getUser(uid);
+    } catch (error) {
+        if (error && error.code === "auth/user-not-found") {
+            throw new HttpsError("not-found", notFoundMessage);
+        }
+        throw error;
+    }
+}
 
 async function requireAdmin(request) {
     if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "Please sign in."
-        );
+        throw new HttpsError("unauthenticated", "Please sign in.");
     }
 
-    const user = await auth.getUser(request.auth.uid);
+    const user = await getAuthUserOrNotFound(
+        request.auth.uid,
+        "Administrator account not found."
+    );
 
     if (!user.emailVerified || user.customClaims?.admin !== true) {
+        throw new HttpsError("permission-denied", "Administrator access required.");
+    }
+
+    const adminSnap = await db.doc(`admins/${user.uid}`).get();
+    const adminData = adminSnap.data();
+    const tokenEmail = (user.email || "").trim().toLowerCase();
+    const recordEmail = (adminData?.email || "").trim().toLowerCase();
+
+    if (
+        !adminSnap.exists ||
+        adminData?.role !== "admin" ||
+        adminData?.active !== true ||
+        !tokenEmail ||
+        recordEmail !== tokenEmail
+    ) {
         throw new HttpsError(
             "permission-denied",
-            "Administrator access required."
+            "Active administrator record is required."
         );
     }
 
     return user;
 }
 
+async function getStudentDocOrThrow(uid) {
+    const userRef = db.doc(`users/${uid}`);
+    const snapshot = await userRef.get();
+
+    if (!snapshot.exists) {
+        throw new HttpsError("not-found", "Student profile not found.");
+    }
+
+    const student = snapshot.data() || {};
+    if (student.role !== "student") {
+        throw new HttpsError(
+            "failed-precondition",
+            "This account is not a student account."
+        );
+    }
+
+    return { userRef, student };
+}
 
 // ------------------------------------------
 // FIRST ADMINISTRATOR BOOTSTRAP
@@ -68,27 +115,17 @@ exports.bootstrapFirstAdmin = onCall(
         secrets: [bootstrapSecret]
     },
     async (request) => {
-
         if (!request.auth) {
-            throw new HttpsError(
-                "unauthenticated",
-                "Sign in first."
-            );
+            throw new HttpsError("unauthenticated", "Sign in first.");
         }
 
-        const user = await auth.getUser(request.auth.uid);
+        const user = await getAuthUserOrNotFound(request.auth.uid, "User not found.");
 
-        if (!user.emailVerified) {
-            throw new HttpsError(
-                "permission-denied",
-                "Verify your email first."
-            );
+        if (!user.emailVerified || !user.email) {
+            throw new HttpsError("permission-denied", "Verify your email first.");
         }
 
-        if (
-            user.email?.toLowerCase() !==
-            FIRST_ADMIN_EMAIL.toLowerCase()
-        ) {
+        if (user.email.trim().toLowerCase() !== FIRST_ADMIN_EMAIL.trim().toLowerCase()) {
             throw new HttpsError(
                 "permission-denied",
                 "This email is not authorized to become the first administrator."
@@ -96,11 +133,12 @@ exports.bootstrapFirstAdmin = onCall(
         }
 
         const suppliedSecret = request.data?.secret;
+        const expectedSecret = bootstrapSecret.value();
 
         if (
             typeof suppliedSecret !== "string" ||
             suppliedSecret.length < 20 ||
-            suppliedSecret !== bootstrapSecret.value()
+            !timingSafeEquals(suppliedSecret, expectedSecret)
         ) {
             throw new HttpsError(
                 "permission-denied",
@@ -109,32 +147,49 @@ exports.bootstrapFirstAdmin = onCall(
         }
 
         const lockRef = db.doc("system/adminBootstrap");
+        const adminRef = db.doc(`admins/${user.uid}`);
+        const userRef = db.doc(`users/${user.uid}`);
 
-        // Transaction ensures that only one first administrator
-        // can be created through this bootstrap process.
         await db.runTransaction(async (transaction) => {
-
             const lock = await transaction.get(lockRef);
-
-            if (lock.exists && lock.data().completed === true) {
+            if (lock.exists && lock.data()?.completed === true) {
                 throw new HttpsError(
                     "failed-precondition",
                     "First administrator setup has already been completed."
                 );
             }
 
-            const existingAdmin = await db
-                .collection("users")
+            const existingAdminsQuery = db
+                .collection("admins")
                 .where("role", "==", "admin")
-                .limit(1)
-                .get();
+                .limit(1);
+            const existingAdmins = await transaction.get(existingAdminsQuery);
 
-            if (!existingAdmin.empty) {
+            if (!existingAdmins.empty) {
                 throw new HttpsError(
                     "failed-precondition",
                     "An administrator already exists."
                 );
             }
+
+            transaction.set(adminRef, {
+                uid: user.uid,
+                email: user.email.trim().toLowerCase(),
+                role: "admin",
+                active: true,
+                createdAt: FieldValue.serverTimestamp()
+            }, { merge: true });
+
+            transaction.set(userRef, {
+                uid: user.uid,
+                email: user.email.trim().toLowerCase(),
+                fullName: user.displayName || "Administrator",
+                role: "admin",
+                approved: true,
+                emailVerified: true,
+                status: "approved",
+                createdAt: FieldValue.serverTimestamp()
+            }, { merge: true });
 
             transaction.set(lockRef, {
                 completed: true,
@@ -143,22 +198,10 @@ exports.bootstrapFirstAdmin = onCall(
             });
         });
 
-        // Set trusted administrator custom claim.
         await auth.setCustomUserClaims(user.uid, {
             ...(user.customClaims || {}),
             admin: true
         });
-
-        await db.doc(`users/${user.uid}`).set({
-            uid: user.uid,
-            email: user.email,
-            fullName: user.displayName || "Administrator",
-            role: "admin",
-            approved: true,
-            emailVerified: true,
-            status: "approved",
-            createdAt: FieldValue.serverTimestamp()
-        }, { merge: true });
 
         return {
             success: true,
@@ -167,7 +210,6 @@ exports.bootstrapFirstAdmin = onCall(
     }
 );
 
-
 // ------------------------------------------
 // APPROVE STUDENT
 // ------------------------------------------
@@ -175,39 +217,11 @@ exports.bootstrapFirstAdmin = onCall(
 exports.approveStudent = onCall(
     { region: REGION },
     async (request) => {
-
         await requireAdmin(request);
 
-        const uid = request.data?.uid;
-
-        if (typeof uid !== "string" || !uid.trim()) {
-            throw new HttpsError(
-                "invalid-argument",
-                "A valid student UID is required."
-            );
-        }
-
-        const userRef = db.doc(`users/${uid}`);
-
-        const snapshot = await userRef.get();
-
-        if (!snapshot.exists) {
-            throw new HttpsError(
-                "not-found",
-                "Student profile not found."
-            );
-        }
-
-        const student = snapshot.data();
-
-        if (student.role !== "student") {
-            throw new HttpsError(
-                "failed-precondition",
-                "This account is not a student account."
-            );
-        }
-
-        const studentAuth = await auth.getUser(uid);
+        const uid = normalizeUid(request.data?.uid);
+        const { userRef, student } = await getStudentDocOrThrow(uid);
+        const studentAuth = await getAuthUserOrNotFound(uid, "Student auth user not found.");
 
         if (!studentAuth.emailVerified) {
             throw new HttpsError(
@@ -219,7 +233,7 @@ exports.approveStudent = onCall(
         if (student.status === "suspended") {
             throw new HttpsError(
                 "failed-precondition",
-                "Suspended accounts cannot be approved."
+                "Suspended accounts cannot be approved directly; reactivate them instead."
             );
         }
 
@@ -238,7 +252,6 @@ exports.approveStudent = onCall(
     }
 );
 
-
 // ------------------------------------------
 // REJECT STUDENT
 // ------------------------------------------
@@ -246,29 +259,10 @@ exports.approveStudent = onCall(
 exports.rejectStudent = onCall(
     { region: REGION },
     async (request) => {
-
         await requireAdmin(request);
 
-        const uid = request.data?.uid;
-
-        if (typeof uid !== "string" || !uid.trim()) {
-            throw new HttpsError(
-                "invalid-argument",
-                "Student UID is required."
-            );
-        }
-
-        const userRef = db.doc(`users/${uid}`);
-
-        const snapshot = await userRef.get();
-
-        if (!snapshot.exists ||
-            snapshot.data().role !== "student") {
-            throw new HttpsError(
-                "not-found",
-                "Student not found."
-            );
-        }
+        const uid = normalizeUid(request.data?.uid);
+        const { userRef } = await getStudentDocOrThrow(uid);
 
         await userRef.update({
             approved: false,
@@ -284,7 +278,6 @@ exports.rejectStudent = onCall(
     }
 );
 
-
 // ------------------------------------------
 // SUSPEND STUDENT
 // ------------------------------------------
@@ -292,29 +285,10 @@ exports.rejectStudent = onCall(
 exports.suspendStudent = onCall(
     { region: REGION },
     async (request) => {
-
         await requireAdmin(request);
 
-        const uid = request.data?.uid;
-
-        if (typeof uid !== "string" || !uid.trim()) {
-            throw new HttpsError(
-                "invalid-argument",
-                "Student UID is required."
-            );
-        }
-
-        const userRef = db.doc(`users/${uid}`);
-
-        const snapshot = await userRef.get();
-
-        if (!snapshot.exists ||
-            snapshot.data().role !== "student") {
-            throw new HttpsError(
-                "not-found",
-                "Student not found."
-            );
-        }
+        const uid = normalizeUid(request.data?.uid);
+        const { userRef } = await getStudentDocOrThrow(uid);
 
         await userRef.update({
             approved: false,
@@ -330,7 +304,6 @@ exports.suspendStudent = onCall(
     }
 );
 
-
 // ------------------------------------------
 // REACTIVATE STUDENT
 // ------------------------------------------
@@ -338,31 +311,11 @@ exports.suspendStudent = onCall(
 exports.reactivateStudent = onCall(
     { region: REGION },
     async (request) => {
-
         await requireAdmin(request);
 
-        const uid = request.data?.uid;
-
-        if (typeof uid !== "string" || !uid.trim()) {
-            throw new HttpsError(
-                "invalid-argument",
-                "Student UID is required."
-            );
-        }
-
-        const userRef = db.doc(`users/${uid}`);
-
-        const snapshot = await userRef.get();
-
-        if (!snapshot.exists ||
-            snapshot.data().role !== "student") {
-            throw new HttpsError(
-                "not-found",
-                "Student not found."
-            );
-        }
-
-        const studentAuth = await auth.getUser(uid);
+        const uid = normalizeUid(request.data?.uid);
+        const { userRef, student } = await getStudentDocOrThrow(uid);
+        const studentAuth = await getAuthUserOrNotFound(uid, "Student auth user not found.");
 
         if (!studentAuth.emailVerified) {
             throw new HttpsError(
@@ -371,9 +324,17 @@ exports.reactivateStudent = onCall(
             );
         }
 
+        if (student.status !== "suspended" && student.status !== "rejected") {
+            throw new HttpsError(
+                "failed-precondition",
+                "Only suspended or rejected accounts can be reactivated."
+            );
+        }
+
         await userRef.update({
             approved: true,
             status: "approved",
+            emailVerified: true,
             reactivatedAt: FieldValue.serverTimestamp(),
             reactivatedBy: request.auth.uid
         });
