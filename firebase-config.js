@@ -1,4 +1,3 @@
-
 /* ==========================================
    ALWAYS TUTOR
    CENTRAL FIREBASE CONFIGURATION
@@ -14,7 +13,9 @@ import {
 import {
     getAuth,
     setPersistence,
-    browserLocalPersistence
+    browserLocalPersistence,
+    browserSessionPersistence,
+    inMemoryPersistence
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -71,29 +72,44 @@ export const functions = getFunctions(
 // 6. AUTHENTICATION PERSISTENCE
 // ==========================================
 
-export const authReady = setPersistence(
-    auth,
-    browserLocalPersistence
-);
+async function configureAuthPersistence() {
+    const candidates = [
+        browserLocalPersistence,
+        browserSessionPersistence,
+        inMemoryPersistence
+    ];
+
+    for (const persistence of candidates) {
+        try {
+            await setPersistence(auth, persistence);
+            return persistence;
+        } catch (error) {
+            console.warn(
+                "Firebase persistence fallback triggered:",
+                error?.code || error
+            );
+        }
+    }
+
+    return null;
+}
+
+export const authReady = configureAuthPersistence().then((activePersistence) => {
+    if (activePersistence === browserLocalPersistence) {
+        console.log("Firebase authentication persistence enabled (local).");
+    } else if (activePersistence) {
+        console.warn("Firebase authentication using fallback persistence.");
+    } else {
+        console.error("Firebase authentication persistence unavailable.");
+    }
+    return auth;
+});
 
 // ==========================================
 // 7. PROJECT INFORMATION
 // ==========================================
 
-export const firebaseProjectId = "always-tutor";
+export const firebaseProjectId =
+    app.options.projectId || firebaseConfig.projectId;
 
 console.log("Always Tutor Firebase initialized.");
-
-authReady
-    .then(() => {
-        console.log(
-            "Firebase authentication persistence enabled."
-        );
-    })
-    .catch(error => {
-        console.error(
-            "Firebase persistence error:",
-            error.code,
-            error.message
-        );
-    });
