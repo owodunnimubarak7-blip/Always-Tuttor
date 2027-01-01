@@ -1,43 +1,232 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Dashboard | Always Tutor</title>
-<link rel="stylesheet" href="../assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071A35">
+
+  <title>Student Dashboard | Always Tuttor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <script type="module" src="../assets/js/dashboard.js"></script>
 </head>
+
 <body>
-<header><div class="bar">
-<a class="brand" href="dashboard.html">Always Tutor</a>
-<nav class="navlinks"><a href="subjects.html">Examinations</a><a href="results.html">Results</a><a href="profile.html">Profile</a><a href="#" id="logout">Logout</a></nav>
-</div></header>
-<main>
-<section class="hero"><h1 id="welcome">Welcome!</h1><p class="muted">Your learning and examination dashboard.</p><span class="pill" id="approval">Checking account...</span></section>
-<section class="grid">
-<article class="card"><h3>Available Examinations</h3><h2 id="examCount">--</h2><p class="muted">Choose a subject and enter an available examination.</p><a class="btn" href="subjects.html">See My Examinations</a></article>
-<article class="card"><h3>My Results</h3><p class="muted">Review your submitted examination results.</p><a class="btn secondary" href="results.html">View My Results</a></article>
-<article class="card"><h3>My Profile</h3><p class="muted">Manage your participant information.</p><a class="btn secondary" href="profile.html">Open Profile</a></article>
-</section>
-<section class="panel"><h2>Recent Activity</h2><div id="activity">Loading your examination history...</div></section>
-<p id="message" class="notice" role="status"></p>
+
+<header class="dash-header">
+  <div class="dash-nav">
+    <a class="dash-brand" href="dashboard.html">
+      <span class="brand-mark">A</span>
+      Always<span>Tuttor</span>
+    </a>
+
+    <button class="mobile-menu" id="menuButton"
+      aria-label="Toggle navigation" aria-expanded="false">
+      ☰
+    </button>
+
+    <nav id="dashNav">
+      <a class="active" href="dashboard.html">Dashboard</a>
+      <a href="subjects.html">Examinations</a>
+      <a href="results.html">Results</a>
+      <a href="profile.html">Profile</a>
+      <button id="logoutButton" class="logout-link">Log out</button>
+    </nav>
+  </div>
+</header>
+
+<main class="dash-container">
+
+  <section class="welcome-panel">
+
+    <div class="welcome-content">
+      <span class="welcome-label">YOUR PERSONAL LEARNING SPACE</span>
+
+      <h1 id="welcomeTitle">Welcome back!</h1>
+
+      <p>
+        Your academic journey continues here.
+        Let's make today productive.
+      </p>
+
+      <div class="welcome-status">
+        <span class="online-dot"></span>
+        <span id="approvalStatus">Checking your account...</span>
+      </div>
+    </div>
+
+    <div class="welcome-decoration">
+      <div class="decoration-circle">
+        <span>AT</span>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="profile-summary">
+
+    <div class="avatar" id="studentAvatar">S</div>
+
+    <div class="profile-summary-info">
+      <span class="profile-caption">YOUR ACCOUNT</span>
+      <h2 id="studentName">Loading your profile...</h2>
+      <p id="studentEmail">Please wait...</p>
+    </div>
+
+    <a href="profile.html" class="profile-edit">
+      Manage profile →
+    </a>
+
+  </section>
+
+  <section class="section-block">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-caption">YOUR OVERVIEW</span>
+        <h2>Academic overview</h2>
+      </div>
+      <span class="date-label" id="todayDate"></span>
+    </div>
+
+    <div class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon green-icon">▤</div>
+        <div>
+          <span>Available subjects</span>
+          <strong id="subjectCount">--</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon blue-icon">✓</div>
+        <div>
+          <span>Completed examinations</span>
+          <strong id="completedCount">--</strong>
+        </div>
+      </article>
+
+    </div>
+
+  </section>
+
+  <section class="section-block">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-caption">QUICK ACCESS</span>
+        <h2>Continue your learning</h2>
+      </div>
+    </div>
+
+    <div class="action-grid">
+
+      <a href="subjects.html" class="action-card">
+        <div class="action-icon green-icon">▤</div>
+        <h3>Examinations</h3>
+        <p>Explore available subjects and examinations.</p>
+        <span class="action-arrow">Explore subjects →</span>
+      </a>
+
+      <a href="results.html" class="action-card">
+        <div class="action-icon blue-icon">◈</div>
+        <h3>My Results</h3>
+        <p>Review your submitted examination results.</p>
+        <span class="action-arrow">View results →</span>
+      </a>
+
+      <a href="profile.html" class="action-card">
+        <div class="action-icon purple-icon">◎</div>
+        <h3>My Profile</h3>
+        <p>View and manage your personal information.</p>
+        <span class="action-arrow">Open profile →</span>
+      </a>
+
+    </div>
+
+  </section>
+
+  <section class="section-block">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-caption">YOUR ACCOUNT INFORMATION</span>
+        <h2>Personal information</h2>
+      </div>
+    </div>
+
+    <div class="information-card">
+
+      <div class="information-row">
+        <span>Full name</span>
+        <strong id="infoName">Loading...</strong>
+      </div>
+
+      <div class="information-row">
+        <span>Email address</span>
+        <strong id="infoEmail">Loading...</strong>
+      </div>
+
+      <div class="information-row">
+        <span>Phone number</span>
+        <strong id="infoPhone">Not provided</strong>
+      </div>
+
+      <div class="information-row">
+        <span>Account status</span>
+        <strong id="infoStatus">Checking...</strong>
+      </div>
+
+      <div class="information-row">
+        <span>Email verification</span>
+        <strong id="infoVerification">Checking...</strong>
+      </div>
+
+      <div class="information-row">
+        <span>Registration date</span>
+        <strong id="infoJoined">Unavailable</strong>
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="section-block activity-section">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-caption">YOUR LEARNING HISTORY</span>
+        <h2>Recent activity</h2>
+      </div>
+    </div>
+
+    <div class="activity-card" id="recentActivity">
+      <div class="activity-empty-icon">◷</div>
+      <h3>Your learning journey starts here</h3>
+      <p>
+        Your examination activity will appear here as you
+        complete examinations.
+      </p>
+      <a href="subjects.html">Explore examinations →</a>
+    </div>
+
+  </section>
+
+  <div id="dashboardError" class="dashboard-error"
+    role="alert" aria-live="polite"></div>
+
 </main>
-<script type="module">
-import { db } from "../firebase-config.js";
-import { getUserProfile, logout, formatDate } from "../assets/js/auth.js";
-import { collection, query, where, getDocs, limit, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-const message=document.querySelector("#message");
-try{
-const {user,profile}=await getUserProfile();
-document.querySelector("#welcome").textContent=\`Welcome, \${profile.fullName||user.displayName||"Student"}!\`;
-document.querySelector("#approval").textContent="Approved Participant";
-const subjectSnapshot=await getDocs(query(collection(db,"subjects"),where("active","==",true)));
-document.querySelector("#examCount").textContent=subjectSnapshot.size;
-const activitySnapshot=await getDocs(query(collection(db,"users",user.uid,"attempts"),orderBy("submittedAt","desc"),limit(5)));
-const activityElement=document.querySelector("#activity");
-if(activitySnapshot.empty){activityElement.textContent="You have not completed any examinations yet.";}
-else{activityElement.replaceChildren();activitySnapshot.forEach(item=>{const data=item.data();const article=document.createElement("article");article.className="question";const heading=document.createElement("h3");heading.textContent=data.examTitle||"Examination";const details=document.createElement("p");details.textContent=\`Score: \${data.score??"Pending"} | Status: \${data.status||"Submitted"} | Date: \${formatDate(data.submittedAt)}\`;article.append(heading,details);activityElement.appendChild(article);});}
-}catch(error){message.textContent=error.message;message.className="notice error";}
-document.querySelector("#logout").addEventListener("click",async event=>{event.preventDefault();await logout();});
-</script>
+
+<footer class="dash-footer">
+  <p>© <span id="footerYear"></span> Always Tuttor. All rights reserved.</p>
+  <p>Learn. Grow. Excel.</p>
+</footer>
+
 </body>
 </html>
