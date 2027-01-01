@@ -2,42 +2,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071A35">
 
-<meta charset="UTF-8">
+  <title>Approval Pending | Always Tuttor</title>
 
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-<title>Approval Pending | Always Tutor</title>
-
-<link rel="stylesheet" href="assets/css/style.css">
-
+  <link rel="stylesheet" href="assets/css/auth.css">
 </head>
 
-<body>
+<body class="auth-page">
 
-<main>
+<div class="auth-layout">
 
-<section class="panel narrow">
+  <aside class="auth-side">
 
-<h1>Approval Pending</h1>
+    <a href="index.html" class="auth-brand">
+      Always<span>Tuttor</span>
+    </a>
 
-<p>
-Your account is awaiting administrator approval.
-</p>
+    <div class="auth-side-content">
+      <h1>Your academic journey is almost ready.</h1>
+      <p>
+        Your email has been verified. An administrator
+        must approve your student account before you
+        can access the learning environment.
+      </p>
+    </div>
 
-<p class="muted">
-You will be able to access the examinations
-once your account has been approved.
-</p>
+    <div class="auth-side-footer">
+      Learn. Grow. Excel.
+    </div>
 
-<a class="btn" href="login.html">
-Return to Login
-</a>
+  </aside>
 
-</section>
+  <main class="auth-main">
 
-</main>
+    <div class="auth-card">
+
+      <div class="auth-icon">◷</div>
+
+      <h2>Approval pending</h2>
+
+      <p class="auth-subtitle">
+        Your registration has been received successfully.
+        Please wait while an administrator reviews your application.
+      </p>
+
+      <div class="auth-message show info">
+        Your account is awaiting administrator approval.
+      </div>
+
+      <a href="login.html" class="auth-button"
+        style="text-decoration:none;display:flex;align-items:center;justify-content:center">
+        Return to login
+      </a>
+
+      <div class="auth-switch">
+        Need assistance?
+        <a href="mailto:support@alwaystutor.com" class="auth-link">
+          Contact support
+        </a>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
 
 </body>
 </html>
