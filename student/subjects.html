@@ -109,6 +109,7 @@ function showError(error) {
   console.error("Always Tutor subject loading error:", error);
   const code = error?.code || "";
   let explanation = error?.message || "An unexpected error occurred.";
+  if (code) explanation += " (Firebase: " + code + ")";
   if (code === "permission-denied") {
     explanation = "Access to subjects was denied. Please contact the administrator if your account is approved.";
   } else if (code === "unavailable" || code === "network-request-failed") {
@@ -139,6 +140,9 @@ async function verifyStudent() {
     throw new Error("Please sign in to continue.");
   }
   await reload(user);
+  // Refresh the ID token so Firestore rules receive the latest
+  // email_verified claim after the student verifies their email.
+  await user.getIdToken(true);
   if (!user.emailVerified) {
     await signOut(auth);
     location.replace("../pending.html");
