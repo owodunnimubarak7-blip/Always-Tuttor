@@ -2,167 +2,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Administrator Dashboard | Always Tutor</title>
-<link rel="stylesheet" href="../assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Administration Centre | Always Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../assets/css/admin.css">
+
+  <script type="module" src="dashboard.js"></script>
 </head>
 
 <body>
 
-<header>
-<div class="bar">
-<a class="brand" href="dashboard.html">Always Tutor Admin</a>
+<header class="admin-topbar">
 
-<nav class="navlinks">
-<a href="participant.html">Participants</a>
-<a href="subjects.html">Subjects</a>
-<a href="questions.html">Questions</a>
-<a href="exams.html">Examinations</a>
-<a href="results.html">Results</a>
-<a href="analytics.html">Analytics</a>
-<a href="#" id="logout">Logout</a>
-</nav>
-</div>
+  <a href="dashboard.html" class="admin-brand">
+    <span class="admin-brand-icon">A</span>
+    ALWAYS <span>TUTOR ADMIN</span>
+  </a>
+
+  <nav class="admin-nav">
+    <a class="active" href="dashboard.html">Dashboard</a>
+    <a href="participant.html">Students</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="questions.html">Questions</a>
+    <a href="exams.html">Examinations</a>
+    <a href="results.html">Results</a>
+    <button id="logout">Logout</button>
+  </nav>
+
 </header>
 
-<main>
 
-<section class="hero">
-<h1>Administrator Dashboard</h1>
-<p>Manage your entire Always Tutor examination platform.</p>
-<p id="adminName">Loading administrator...</p>
-</section>
+<main class="admin-page">
 
-<section class="grid">
+  <section class="admin-hero">
 
-<article class="card">
-<h3>Total Participants</h3>
-<h2 id="participants">--</h2>
-<a href="participant.html">Manage Participants</a>
-</article>
+    <span class="admin-eyebrow">ADMINISTRATION OVERVIEW</span>
 
-<article class="card">
-<h3>Pending Approvals</h3>
-<h2 id="pending">--</h2>
-<a href="participant.html">Review Applications</a>
-</article>
+    <h1>Welcome back, Administrator.</h1>
 
-<article class="card">
-<h3>Total Subjects</h3>
-<h2 id="subjects">--</h2>
-<a href="subjects.html">Manage Subjects</a>
-</article>
+    <p id="adminName">Verifying administrator identity...</p>
 
-<article class="card">
-<h3>Total Questions</h3>
-<h2 id="questions">--</h2>
-<a href="questions.html">Manage Questions</a>
-</article>
+    <p>
+      Monitor your platform and manage the academic
+      activities of Always Tutor.
+    </p>
 
-<article class="card">
-<h3>Examinations</h3>
-<h2 id="exams">--</h2>
-<a href="exams.html">Manage Examinations</a>
-</article>
+  </section>
 
-<article class="card">
-<h3>Submitted Attempts</h3>
-<h2 id="attempts">--</h2>
-<a href="results.html">View Results</a>
-</article>
 
-</section>
+  <div id="message" class="admin-message"></div>
 
-<section class="panel">
-<h2>Quick Administration</h2>
 
-<div class="grid">
+  <section class="admin-grid">
 
-<a class="btn" href="participant.html">Approve Participants</a>
+    <article class="admin-stat">
+      <div class="admin-stat-icon">♙</div>
+      <h3>Total students</h3>
+      <strong id="participants">--</strong>
+    </article>
 
-<a class="btn" href="subjects.html">Create Subject</a>
+    <article class="admin-stat">
+      <div class="admin-stat-icon">◷</div>
+      <h3>Pending approvals</h3>
+      <strong id="pending">--</strong>
+    </article>
 
-<a class="btn" href="questions.html">Upload Questions</a>
+    <article class="admin-stat">
+      <div class="admin-stat-icon">▤</div>
+      <h3>Total subjects</h3>
+      <strong id="subjects">--</strong>
+    </article>
 
-<a class="btn" href="exams.html">Create Examination</a>
+    <article class="admin-stat">
+      <div class="admin-stat-icon">?</div>
+      <h3>Total questions</h3>
+      <strong id="questions">--</strong>
+    </article>
 
-<a class="btn" href="results.html">Release Results</a>
+    <article class="admin-stat">
+      <div class="admin-stat-icon">▣</div>
+      <h3>Examinations</h3>
+      <strong id="exams">--</strong>
+    </article>
 
-<a class="btn" href="analytics.html">View Analytics</a>
+    <article class="admin-stat">
+      <div class="admin-stat-icon">✓</div>
+      <h3>Submitted attempts</h3>
+      <strong id="attempts">--</strong>
+    </article>
 
-</div>
-</section>
+  </section>
 
-<p id="message" class="notice" role="status"></p>
+
+  <section class="admin-panel">
+
+    <h2>Administration modules</h2>
+
+    <p>
+      Manage the different components of your learning platform.
+    </p>
+
+    <div class="admin-module-grid">
+
+      <a href="participant.html" class="admin-module">
+        <div class="admin-icon">♙</div>
+        <strong>Student management</strong>
+        <small>Review registrations, approve students and manage access.</small>
+      </a>
+
+      <a href="subjects.html" class="admin-module">
+        <div class="admin-icon">▤</div>
+        <strong>Subject management</strong>
+        <small>Create, edit and organise learning subjects.</small>
+      </a>
+
+      <a href="questions.html" class="admin-module">
+        <div class="admin-icon">?</div>
+        <strong>Question management</strong>
+        <small>Create and manage examination questions.</small>
+      </a>
+
+      <a href="exams.html" class="admin-module">
+        <div class="admin-icon">▣</div>
+        <strong>Examination management</strong>
+        <small>Configure examinations and examination settings.</small>
+      </a>
+
+      <a href="results.html" class="admin-module">
+        <div class="admin-icon">✓</div>
+        <strong>Results management</strong>
+        <small>Review examination submissions and results.</small>
+      </a>
+
+      <a href="analytics.html" class="admin-module">
+        <div class="admin-icon">↗</div>
+        <strong>Platform analytics</strong>
+        <small>Monitor academic activity and performance.</small>
+      </a>
+
+    </div>
+
+  </section>
+
+  <p class="admin-footer">
+    Always Tutor Administration Centre
+  </p>
 
 </main>
-
-<script type="module">
-
-import {
-  requireAdmin,
-  adminLogout
-} from "./admin.js";
-
-import {
-  httpsCallable
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-functions.js";
-
-import { functions } from "../firebase-config.js";
-
-const message = document.querySelector("#message");
-
-try {
-
-  const user = await requireAdmin();
-
-  document.querySelector("#adminName").textContent =
-    `Signed in as ${user.email}`;
-
-  const getDashboardStats = httpsCallable(
-    functions,
-    "getDashboardStats"
-  );
-
-  const response = await getDashboardStats({});
-
-  const stats = response.data;
-
-  document.querySelector("#participants").textContent =
-    stats.totalParticipants ?? 0;
-
-  document.querySelector("#pending").textContent =
-    stats.pendingParticipants ?? 0;
-
-  document.querySelector("#subjects").textContent =
-    stats.totalSubjects ?? 0;
-
-  document.querySelector("#questions").textContent =
-    stats.totalQuestions ?? 0;
-
-  document.querySelector("#exams").textContent =
-    stats.totalExams ?? 0;
-
-  document.querySelector("#attempts").textContent =
-    stats.totalAttempts ?? 0;
-
-} catch(error) {
-
-  message.textContent = error.message;
-  message.className = "notice error";
-
-}
-
-document.querySelector("#logout").addEventListener(
-  "click",
-  async event => {
-    event.preventDefault();
-    await adminLogout();
-  }
-);
-
-</script>
 
 </body>
 </html>
