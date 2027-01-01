@@ -90,7 +90,7 @@ if (form) {
             }
 
             showMessage("Administrator verified. Opening dashboard...", "success");
-            window.location.assign(new URL("../admin/dashboard.html", import.meta.url).href);
+            window.location.assign(new URL("admin/dashboard.html", window.location.href).href);
         } catch (error) {
             console.error("Always Tutor admin login failed:", error);
             if (signedInUser || auth.currentUser) {
