@@ -1,10 +1,16 @@
 
-import { auth } from "./firebase-config.js";
+import { auth, db } from "./firebase.js";
 
 import {
   signInWithEmailAndPassword,
+  reload,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
   initializeAuthPersistence,
@@ -26,12 +32,9 @@ const showPassword =
   document.getElementById("showPassword");
 
 
-showPassword.addEventListener("change", () => {
-
-  passwordInput.type = showPassword.checked
-    ? "text"
-    : "password";
-
+showPassword?.addEventListener("change", () => {
+  passwordInput.type =
+    showPassword.checked ? "text" : "password";
 });
 
 
@@ -62,46 +65,96 @@ form.addEventListener("submit", async event => {
 
     const user = credential.user;
 
-
-    // Email verification is mandatory.
+    await reload(user);
 
     if (!user.emailVerified) {
 
       showAuthMessage(
         message,
-        "Your email address has not been verified. Please complete email verification.",
+        "Please verify your email address before continuing.",
         "info"
       );
 
-      // Keep session active for verification page.
-
       setTimeout(() => {
         window.location.href = "verify-email.html";
-      }, 1000);
+      }, 900);
+
+      return;
+    }
+
+    await user.getIdToken(true);
+
+    const profileSnapshot =
+      await getDoc(doc(db, "users", user.uid));
+
+    if (!profileSnapshot.exists()) {
+
+      await signOut(auth);
+
+      throw new Error(
+        "Your student profile is missing. Please contact the administrator."
+      );
+
+    }
+
+    const profile = profileSnapshot.data();
+
+    if (profile.role !== "student") {
+
+      await signOut(auth);
+
+      throw new Error(
+        "This login page is for student accounts only."
+      );
+
+    }
+
+    if (
+      profile.status === "rejected" ||
+      profile.status === "suspended"
+    ) {
+
+      await signOut(auth);
+
+      throw new Error(
+        "Your account is currently restricted. Please contact the administrator."
+      );
+
+    }
+
+    if (
+      profile.approved !== true ||
+      profile.status !== "approved"
+    ) {
+
+      showAuthMessage(
+        message,
+        "Your email is verified, but your account is awaiting administrator approval.",
+        "info"
+      );
+
+      setTimeout(() => {
+        window.location.href = "pending.html";
+      }, 1200);
 
       return;
     }
 
 
-    // Student approval and role verification
-    // will be enforced in Batch 3.
-
     showAuthMessage(
       message,
-      "Login successful. Opening your learning space...",
+      `Welcome back, ${profile.fullName || user.displayName || "Student"}!`,
       "success"
     );
 
     setTimeout(() => {
-
       window.location.href = "student/dashboard.html";
-
     }, 700);
 
 
   } catch (error) {
 
-    console.error("Login error:", error);
+    console.error("Student login error:", error);
 
     showAuthMessage(
       message,
