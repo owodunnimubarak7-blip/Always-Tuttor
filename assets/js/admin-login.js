@@ -102,7 +102,7 @@ if (!form || !emailInput || !passwordInput || !message || !submitButton) {
       }
 
       showMessage("Login successful. Opening the administrator dashboard...", "success");
-      window.location.replace(new URL("../admin/dashboard.html", window.location.href).href);
+      window.location.replace(new URL("admin/dashboard.html", window.location.href).href);
     } catch (error) {
       console.error("Always Tutor administrator login failed:", error);
       try {
