@@ -53,36 +53,13 @@ form?.addEventListener("submit", async (event) => {
 
         button.textContent = "Checking administrator access...";
 
-        // The document ID MUST be the Firebase Authentication UID.
-        const adminRef = doc(db, "admins", user.uid);
-        const adminSnapshot = await getDoc(adminRef);
+        // Use the same trusted custom claim checked by the
+        // administrator dashboard and protected Cloud Functions.
+        const tokenResult = await user.getIdTokenResult(true);
 
-        if (!adminSnapshot.exists()) {
+        if (tokenResult.claims.admin !== true) {
             throw new Error(
-                "Administrator record not found for this account. Check the document ID in Firestore."
-            );
-        }
-
-        const admin = adminSnapshot.data();
-
-        if (admin.role !== "admin") {
-            throw new Error(
-                "Administrator role is incorrect in Firestore."
-            );
-        }
-
-        if (admin.active !== true) {
-            throw new Error(
-                "This administrator account is inactive."
-            );
-        }
-
-        if (
-            String(admin.email || "").trim().toLowerCase() !==
-            user.email.trim().toLowerCase()
-        ) {
-            throw new Error(
-                "The email in your Firestore administrator record does not match your login email."
+                "This account does not have administrator access. Please contact the system owner."
             );
         }
 
@@ -111,7 +88,7 @@ form?.addEventListener("submit", async (event) => {
                 "Check your internet connection.",
 
             "permission-denied":
-                "Firestore permission denied. Check your security rules."
+                "Administrator access was denied. Your account may need its administrator role configured."
         };
 
         showMessage(
