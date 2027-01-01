@@ -1,56 +1,391 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b50">
-<meta name="description" content="Always Tutor is an online learning and computer-based testing platform. Practise, prepare and take examinations.">
-<title>Always Tutor | Learn. Practise. Excel.</title>
-<link rel="stylesheet" href="assets/css/style.css">
-<style>
-.home-hero{position:relative;overflow:hidden;text-align:left;padding:clamp(30px,6vw,68px);border:0;background:linear-gradient(125deg,#0b1f3b 0%,#173d68 62%,#087f5b 130%);color:#fff;border-radius:24px;box-shadow:0 20px 45px #102b5024}
-.home-hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff20;border-radius:50%;right:-75px;top:-100px;box-shadow:0 0 0 35px #ffffff09,0 0 0 70px #ffffff06}
-.home-kicker{margin:0 0 12px;color:#8ee6c5;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
-.home-hero h1{max-width:700px;color:#fff;font-size:clamp(34px,6vw,57px);line-height:1.08;letter-spacing:-.045em;margin:0 0 15px}
-.home-hero>p:not(.home-kicker){max-width:650px;color:#d7e5f5;font-size:16px;line-height:1.75;margin:0}
-.home-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.home-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:13px 19px;border-radius:11px}
-.home-actions .primary{background:#0b9b70;color:#fff}
-.home-actions .light{background:#fff;color:#102b50}
-.home-note{font-size:12px!important;margin-top:17px!important;color:#c4d5e8!important}
-.home-grid .card{border-radius:17px}
-.home-grid h3{color:#102b50;margin-top:0}
-@media(max-width:600px){.home-hero{border-radius:18px}.home-actions{display:grid}.home-actions .btn{width:100%}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Always Tutor is your intelligent online learning platform. Learn, practise, access academic resources and achieve more.">
+
+  <meta name="theme-color" content="#071A35">
+
+  <title>Always Tutor | Learn Smarter. Achieve More.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script type="module" src="assets/js/main.js"></script>
 </head>
+
 <body>
-<header>
-  <div class="bar">
-    <a class="brand" href="index.html">✦ Always Tutor</a>
-    <nav class="navlinks" aria-label="Main navigation">
-      <a href="login.html">Student Login</a>
-      <a href="register.html">Register</a>
+
+  <!-- Navigation -->
+  <header class="site-header">
+    <nav class="navbar container">
+
+      <a href="index.html" class="brand">
+        <span class="brand-icon">
+          <i class="brand-symbol">A</i>
+        </span>
+        <span>Always<span class="brand-accent">Tutor</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle"
+        aria-label="Open navigation"
+        aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#learning" class="nav-link">Learning</a>
+        <a href="#about" class="nav-link">About</a>
+
+        <div class="mobile-actions">
+          <a href="login.html" class="btn btn-outline">Log in</a>
+          <a href="register.html" class="btn btn-primary">Get started</a>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline">Log in</a>
+        <a href="register.html" class="btn btn-primary">Get started</a>
+      </div>
+
     </nav>
-  </div>
-</header>
-<main>
-  <section class="hero home-hero">
-    <p class="home-kicker">Your learning and examination platform</p>
-    <h1>Learn. Practise. Excel.</h1>
-    <p>Build confidence with focused practice and computer-based examinations. Create your account, verify your email, and wait for approval to access student examinations.</p>
-    <div class="home-actions">
-      <a class="btn primary" href="register.html">Create Free Account</a>
-      <a class="btn light" href="login.html">Student Login</a>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="hero-glow glow-one"></div>
+      <div class="hero-glow glow-two"></div>
+
+      <div class="container hero-grid">
+
+        <div class="hero-content">
+
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            THE FUTURE OF LEARNING IS HERE
+          </div>
+
+          <h1>
+            Learn smarter.<br>
+            Grow faster.<br>
+            <span class="gradient-text">Achieve more.</span>
+          </h1>
+
+          <p class="hero-description">
+            Discover a better way to learn with intelligent academic
+            assistance, organised learning resources and personalised
+            progress tracking.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="register.html" class="btn btn-primary btn-large">
+              Start learning
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <a href="#features" class="btn btn-ghost btn-large">
+              Explore platform
+            </a>
+          </div>
+
+          <div class="hero-trust">
+            <div class="trust-icon">✓</div>
+            <span>Learn at your pace. Build your future.</span>
+          </div>
+
+        </div>
+
+        <!-- Hero visual -->
+        <div class="hero-visual">
+
+          <div class="visual-orbit orbit-one"></div>
+          <div class="visual-orbit orbit-two"></div>
+
+          <div class="learning-card main-learning-card">
+
+            <div class="learning-card-top">
+              <div>
+                <span class="small-muted">YOUR LEARNING SPACE</span>
+                <h3>Welcome to Always Tutor</h3>
+              </div>
+
+              <div class="status-indicator"></div>
+            </div>
+
+            <div class="learning-illustration">
+              <div class="book book-one"></div>
+              <div class="book book-two"></div>
+              <div class="book book-three"></div>
+              <div class="book-base"></div>
+              <div class="illustration-cap">✦</div>
+            </div>
+
+            <div class="learning-card-bottom">
+              <div>
+                <strong>Keep progressing</strong>
+                <p>Your next achievement starts here.</p>
+              </div>
+              <span class="progress-icon">↗</span>
+            </div>
+
+          </div>
+
+          <div class="floating-card ai-floating-card">
+            <div class="floating-icon">✦</div>
+            <div>
+              <strong>AI-powered learning</strong>
+              <span>Your intelligent study companion</span>
+            </div>
+          </div>
+
+          <div class="floating-card progress-floating-card">
+            <div class="progress-mini-icon">✓</div>
+            <div>
+              <strong>Track your growth</strong>
+              <span>Every step matters</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform introduction -->
+    <section class="intro-section" id="about">
+      <div class="container intro-grid">
+
+        <div class="section-heading">
+          <span class="section-label">ABOUT ALWAYS TUTOR</span>
+
+          <h2>
+            Education designed around
+            <span class="gradient-text">your success.</span>
+          </h2>
+        </div>
+
+        <p class="intro-description">
+          Always Tutor brings learning resources, academic practice,
+          intelligent tutoring and performance monitoring into one
+          organised digital environment. Our mission is to help
+          learners understand more, practise better and achieve their
+          educational goals.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features-section" id="features">
+
+      <div class="container">
+
+        <div class="section-heading centered">
+
+          <span class="section-label">WHAT WE OFFER</span>
+
+          <h2>
+            Everything you need to
+            <span class="gradient-text">learn better.</span>
+          </h2>
+
+          <p>
+            A connected learning experience built to support
+            your academic journey.
+          </p>
+
+        </div>
+
+        <div class="features-grid">
+
+          <article class="feature-card">
+            <div class="feature-icon icon-blue">▤</div>
+            <h3>Smart Learning</h3>
+            <p>
+              Access organised academic materials and learning
+              resources designed to make studying easier.
+            </p>
+            <a href="login.html" class="feature-link">
+              Explore learning →
+            </a>
+          </article>
+
+          <article class="feature-card featured-card">
+            <div class="feature-icon icon-green">✦</div>
+            <span class="feature-badge">COMING SOON</span>
+            <h3>AI Tutor</h3>
+            <p>
+              Get intelligent academic assistance, understand
+              difficult topics and improve your learning.
+            </p>
+            <a href="login.html" class="feature-link">
+              Meet your tutor →
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon icon-purple">◈</div>
+            <h3>Practice & Exams</h3>
+            <p>
+              Test your knowledge with online practice exercises
+              and structured examinations.
+            </p>
+            <a href="login.html" class="feature-link">
+              Start practising →
+            </a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon icon-orange">↗</div>
+            <h3>Progress Tracking</h3>
+            <p>
+              Monitor your learning activities and identify
+              opportunities to improve.
+            </p>
+            <a href="login.html" class="feature-link">
+              View progress →
+            </a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Learning section -->
+    <section class="learning-section" id="learning">
+
+      <div class="container learning-panel">
+
+        <div class="learning-panel-content">
+
+          <span class="section-label">YOUR FUTURE STARTS TODAY</span>
+
+          <h2>
+            Make every learning
+            moment count.
+          </h2>
+
+          <p>
+            Build knowledge, develop confidence and move closer
+            to your academic goals with Always Tutor.
+          </p>
+
+          <a href="register.html" class="btn btn-primary btn-large">
+            Create your account →
+          </a>
+
+        </div>
+
+        <div class="learning-panel-art">
+          <div class="art-circle">
+            <div class="art-inner">
+              <span>AT</span>
+              <small>LEARN · GROW · EXCEL</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+
+      <div class="container cta-content">
+
+        <span class="section-label">TAKE THE NEXT STEP</span>
+
+        <h2>
+          Ready to transform<br>
+          your learning experience?
+        </h2>
+
+        <p>
+          Join Always Tutor and start building a stronger
+          academic future.
+        </p>
+
+        <a href="register.html" class="btn btn-primary btn-large">
+          Get started for free →
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+
+    <div class="container">
+
+      <div class="footer-grid">
+
+        <div class="footer-brand">
+
+          <a href="index.html" class="brand">
+            <span class="brand-icon">
+              <i class="brand-symbol">A</i>
+            </span>
+            <span>Always<span class="brand-accent">Tutor</span></span>
+          </a>
+
+          <p>
+            Empowering learners through intelligent,
+            accessible and organised education.
+          </p>
+
+        </div>
+
+        <div class="footer-column">
+          <h4>Platform</h4>
+          <a href="#features">Features</a>
+          <a href="#learning">Learning</a>
+          <a href="login.html">Student login</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Account</h4>
+          <a href="register.html">Create account</a>
+          <a href="login.html">Sign in</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Information</h4>
+          <a href="#about">About us</a>
+          <a href="mailto:support@alwaystutor.com">Contact support</a>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+
+        <p>
+          © <span id="currentYear"></span> Always Tutor.
+          All rights reserved.
+        </p>
+
+        <span>Learn. Grow. Excel.</span>
+
+      </div>
+
     </div>
-    <p class="home-note">Examinations are available to approved students after signing in.</p>
-  </section>
-  <section class="grid home-grid">
-    <article class="card"><h3>Multiple Subjects</h3><p class="muted">Study and practise across the subjects made available by the administrators.</p></article>
-    <article class="card"><h3>Timed Examinations</h3><p class="muted">A focused CBT experience with a countdown, question navigation and answer selection.</p></article>
-    <article class="card"><h3>Track Your Progress</h3><p class="muted">Review your examination results and monitor your learning progress.</p></article>
-  </section>
-</main>
-<footer>© <span id="year"></span> Always Tutor. All rights reserved.</footer>
-<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+
+  </footer>
+
 </body>
 </html>
