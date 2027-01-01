@@ -26,7 +26,7 @@ export async function requireAdmin() {
   }
 
   if (!user) {
-    location.replace("../login.html");
+    location.replace("../admin-login.html");
     throw new Error("Administrator login required.");
   }
 
@@ -46,9 +46,9 @@ export async function requireAdmin() {
 
   if (
     admin.role !== "admin" ||
-    admin.active !== true ||
+    admin.active === false ||
     !accountEmail ||
-    recordEmail !== accountEmail
+    (recordEmail && recordEmail !== accountEmail)
   ) {
     await signOut(auth);
     location.replace("../admin-login.html");
