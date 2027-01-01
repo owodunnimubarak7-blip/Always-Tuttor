@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Verify Email | Always Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+
+  <script type="module" src="assets/js/verify-email.js"></script>
+</head>
+
+<body class="auth-page">
+
+<div class="auth-layout">
+
+  <aside class="auth-side">
+
+    <a href="index.html" class="auth-brand">
+      Always<span>Tutor</span>
+    </a>
+
+    <div class="auth-side-content">
+
+      <h1>One more step towards your future.</h1>
+
+      <p>
+        Verify your email address to help protect your
+        Always Tutor account.
+      </p>
+
+    </div>
+
+    <div class="auth-side-footer">
+      Secure accounts. Better learning.
+    </div>
+
+  </aside>
+
+  <main class="auth-main">
+
+    <div class="auth-card">
+
+      <div class="auth-icon">✉</div>
+
+      <h2>Verify your email</h2>
+
+      <p class="auth-subtitle">
+        We have sent a verification link to your email address.
+        Open the message and follow the link.
+      </p>
+
+      <div
+        id="verificationMessage"
+        class="auth-message"
+        role="status"
+        aria-live="polite">
+      </div>
+
+      <button
+        type="button"
+        id="checkVerification"
+        class="auth-button">
+        I've verified my email
+      </button>
+
+      <div style="height:12px"></div>
+
+      <button
+        type="button"
+        id="resendVerification"
+        class="auth-button"
+        style="background:#e9f8f1;color:#047857">
+        Resend verification email
+      </button>
+
+      <div class="auth-switch">
+        <a href="login.html" class="auth-link">
+          Return to login
+        </a>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+</body>
+</html>
