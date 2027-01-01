@@ -1,208 +1,145 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#102b50">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071A35">
 
-    <title>Administrator Login | Always Tutor</title>
+  <title>Administrator Login | Always Tutor</title>
 
-    <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <style>
-        .admin-container {
-            max-width: 520px;
-            margin: 55px auto;
-        }
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-        .admin-card {
-            background: #ffffff;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 8px 25px #102b5012;
-        }
+  <link rel="stylesheet" href="assets/css/admin.css">
 
-        .admin-icon {
-            width: 58px;
-            height: 58px;
-            display: grid;
-            place-items: center;
-            background: #e8eef8;
-            border-radius: 14px;
-            font-size: 27px;
-            margin-bottom: 18px;
-        }
-
-        .admin-card h1 {
-            color: var(--navy);
-            margin: 0 0 8px;
-        }
-
-        .admin-card button[type="submit"] {
-            width: 100%;
-            margin-top: 12px;
-        }
-
-        .password-wrap {
-            position: relative;
-        }
-
-        .password-wrap input {
-            padding-right: 75px;
-        }
-
-        .admin-card .toggle-password {
-            position: absolute;
-            right: 7px;
-            top: 10px;
-            width: auto;
-            margin: 0;
-            padding: 7px 10px;
-            background: #e8eef8;
-            color: var(--navy);
-        }
-
-        .admin-note {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        #adminLoginMessage {
-            margin-top: 18px;
-        }
-
-        @media (max-width: 600px) {
-            .admin-container {
-                margin: 25px 12px;
-            }
-
-            .admin-card {
-                padding: 22px 18px;
-            }
-        }
-    </style>
+  <script type="module" src="assets/js/admin-login.js"></script>
 </head>
 
 <body>
 
-<header>
-    <div class="bar">
-        <a class="brand" href="index.html">
-            Always Tutor
-        </a>
+<main class="admin-login-layout">
 
-        <nav class="navlinks" aria-label="Primary">
-            <a href="index.html">Home</a>
-            <a href="login.html">Student Login</a>
-        </nav>
+  <aside class="admin-login-brand">
+
+    <a href="index.html" class="admin-brand">
+      <span class="admin-brand-icon">A</span>
+      ALWAYS <span>TUTOR</span>
+    </a>
+
+    <div>
+      <span class="admin-eyebrow">ADMINISTRATION CENTRE</span>
+
+      <h1>Lead the learning experience.</h1>
+
+      <p>
+        Access your secure administration environment
+        to manage students, examinations, learning resources
+        and academic performance.
+      </p>
     </div>
-</header>
 
-<main>
-    <section class="admin-container">
-        <div class="admin-card">
-            <div class="admin-icon" aria-hidden="true">🛡️</div>
+    <p class="admin-footer" style="color:#9fb0c4">
+      © <span id="year"></span> Always Tutor.
+    </p>
 
-            <h1>Administrator Login</h1>
+  </aside>
 
-            <p class="muted">
-                Authorized administrators only.
-                Sign in to manage registered students,
-                approve accounts, and manage examinations.
-            </p>
 
-            <form id="adminLoginForm" novalidate>
-                <label for="email">
-                    Administrator Email
-                </label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter administrator email"
-                    autocomplete="username"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    required
-                >
+  <section class="admin-login-form-side">
 
-                <label for="password">
-                    Password
-                </label>
-                <div class="password-wrap">
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Enter password"
-                        autocomplete="current-password"
-                        required
-                    >
+    <div class="admin-login-card">
 
-                    <button
-                        type="button"
-                        class="toggle-password"
-                        id="togglePassword"
-                        aria-pressed="false"
-                        aria-label="Show password"
-                    >
-                        Show
-                    </button>
-                </div>
+      <a href="index.html" class="back-link"
+         style="color:#78869a;font-size:12px">
+        ← Back to website
+      </a>
 
-                <div
-                    id="adminLoginMessage"
-                    class="notice hidden"
-                    role="status"
-                    aria-live="polite"
-                ></div>
+      <div class="admin-icon">
+        <span>♢</span>
+      </div>
 
-                <button type="submit">
-                    Secure Administrator Login
-                </button>
-            </form>
+      <h2>Administrator sign in</h2>
 
-            <p class="muted admin-note">
-                This area is restricted to authorized administrators.
-            </p>
+      <p style="color:#78869a;font-size:12px;line-height:1.7">
+        Sign in with your authorised administrator credentials.
+      </p>
+
+      <div
+        id="adminLoginMessage"
+        class="admin-message"
+        role="alert"
+        aria-live="polite">
+      </div>
+
+      <form id="adminLoginForm" novalidate>
+
+        <label for="email">Administrator email</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter administrator email"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        >
+
+        <label for="password">Password</label>
+
+        <div class="admin-password-wrap">
+
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+          <button type="button" id="togglePassword">
+            Show
+          </button>
+
         </div>
-    </section>
+
+        <button
+          type="submit"
+          id="adminLoginButton"
+          class="admin-button admin-submit">
+          Secure administrator login
+        </button>
+
+      </form>
+
+      <p class="admin-footer" style="margin-top:25px">
+        Restricted access. Authorised administrators only.
+      </p>
+
+    </div>
+
+  </section>
+
 </main>
 
-<footer>
-    &copy; <span id="year"></span> Always Tutor.
-    All rights reserved.
-</footer>
-
 <script>
-    const yearEl = document.getElementById("year");
-    if (yearEl) {
-        yearEl.textContent = String(new Date().getFullYear());
-    }
+document.getElementById("year").textContent =
+  new Date().getFullYear();
 
-    const toggleBtn = document.getElementById("togglePassword");
-    const passwordEl = document.getElementById("password");
+const password = document.getElementById("password");
+const toggle = document.getElementById("togglePassword");
 
-    if (toggleBtn && passwordEl) {
-        toggleBtn.addEventListener("click", () => {
-            const isHidden = passwordEl.type === "password";
-            passwordEl.type = isHidden ? "text" : "password";
-            toggleBtn.textContent = isHidden ? "Hide" : "Show";
-            toggleBtn.setAttribute("aria-pressed", String(isHidden));
-            toggleBtn.setAttribute(
-                "aria-label",
-                isHidden ? "Hide password" : "Show password"
-            );
-        });
-    }
+toggle.addEventListener("click", () => {
+  const show = password.type === "password";
+  password.type = show ? "text" : "password";
+  toggle.textContent = show ? "Hide" : "Show";
+});
 </script>
-
-<script
-    type="module"
-    src="assets/js/admin-login.js"
-></script>
 
 </body>
 </html>
