@@ -6,7 +6,9 @@
 ========================================== */
 
 import {
-    initializeApp
+    initializeApp,
+    getApps,
+    getApp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
@@ -40,7 +42,9 @@ const firebaseConfig = {
 // 2. INITIALIZE FIREBASE ONCE
 // ==========================================
 
-export const app = initializeApp(firebaseConfig);
+export const app = getApps().length
+    ? getApp()
+    : initializeApp(firebaseConfig);
 
 // ==========================================
 // 3. FIREBASE AUTHENTICATION
