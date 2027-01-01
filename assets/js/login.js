@@ -1,67 +1,36 @@
 
-import {
-  auth,
-  db,
-  authReady
-} from "./firebase.js";
+import { auth } from "./firebase-config.js";
 
 import {
   signInWithEmailAndPassword,
-  reload,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  initializeAuthPersistence,
+  showAuthMessage,
+  clearAuthMessage,
+  getFriendlyAuthError,
+  setButtonLoading
+} from "./auth.js";
 
 
-const $ = id => document.getElementById(id);
+const form = document.getElementById("loginForm");
+const message = document.getElementById("loginMessage");
+const button = document.getElementById("loginButton");
 
-const form = $("loginForm");
-const button = $("loginButton");
-const buttonText = $("buttonText");
-const message = $("loginMessage");
+const passwordInput =
+  document.getElementById("password");
 
-const emailInput = $("email");
-const passwordInput = $("password");
-const togglePassword = $("togglePassword");
-
-let busy = false;
+const showPassword =
+  document.getElementById("showPassword");
 
 
-function showMessage(text, type = "info") {
-  message.textContent = text;
-  message.className = `login-message show ${type}`;
-}
+showPassword.addEventListener("change", () => {
 
-
-function setLoading(value) {
-  button.disabled = value;
-  button.classList.toggle("loading", value);
-
-  buttonText.textContent = value
-    ? "Signing you in..."
-    : "Sign in securely";
-}
-
-
-togglePassword?.addEventListener("click", () => {
-
-  const visible = passwordInput.type === "password";
-
-  passwordInput.type = visible ? "text" : "password";
-
-  togglePassword.textContent = visible ? "Hide" : "Show";
-
-  togglePassword.setAttribute(
-    "aria-label",
-    visible ? "Hide password" : "Show password"
-  );
+  passwordInput.type = showPassword.checked
+    ? "text"
+    : "password";
 
 });
 
@@ -70,189 +39,78 @@ form.addEventListener("submit", async event => {
 
   event.preventDefault();
 
-  if (busy) return;
+  clearAuthMessage(message);
 
-  const email = emailInput.value.trim().toLowerCase();
+  const email =
+    document.getElementById("email").value.trim();
+
   const password = passwordInput.value;
 
-  if (!email || !password) {
-    showMessage("Enter your email and password.", "error");
-    return;
-  }
+  setButtonLoading(button, true, "Log in");
 
-  busy = true;
-  setLoading(true);
 
   try {
 
-    await authReady;
+    await initializeAuthPersistence();
 
-    const credential = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    const credential =
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
 
-    let user = credential.user;
+    const user = credential.user;
 
-    await reload(user);
 
-    user = auth.currentUser;
+    // Email verification is mandatory.
 
     if (!user.emailVerified) {
 
-      showMessage(
-        "Please verify your email address first. Redirecting...",
+      showAuthMessage(
+        message,
+        "Your email address has not been verified. Please complete email verification.",
         "info"
       );
 
+      // Keep session active for verification page.
+
       setTimeout(() => {
-        location.replace("verify-email.html");
+        window.location.href = "verify-email.html";
       }, 1000);
 
       return;
     }
 
-    await user.getIdToken(true);
 
-    const profileRef = doc(db, "users", user.uid);
+    // Student approval and role verification
+    // will be enforced in Batch 3.
 
-    let snapshot = await getDoc(profileRef);
-
-    // Recover an older verified account without a profile.
-    // Never automatically approve it.
-
-    if (!snapshot.exists()) {
-
-      await setDoc(profileRef, {
-        uid: user.uid,
-        fullName: user.displayName || email.split("@")[0],
-        email: user.email,
-        phone: "",
-        role: "student",
-        approved: false,
-        status: "pending",
-        emailVerified: false,
-        createdAt: serverTimestamp()
-      });
-
-      snapshot = await getDoc(profileRef);
-
-    }
-
-    const profile = snapshot.data();
-
-    if (profile.role !== "student") {
-
-      await signOut(auth);
-
-      throw new Error(
-        "This account is not registered as a student."
-      );
-
-    }
-
-    // Sync Firebase's verified email status with Firestore.
-
-    if (profile.emailVerified !== true) {
-
-      await updateDoc(profileRef, {
-        emailVerified: true
-      });
-
-    }
-
-    if (
-      profile.status === "rejected" ||
-      profile.status === "suspended"
-    ) {
-
-      await signOut(auth);
-
-      throw new Error(
-        "Your account is restricted. Please contact the administrator."
-      );
-
-    }
-
-    if (
-      profile.approved !== true ||
-      profile.status !== "approved"
-    ) {
-
-      showMessage(
-        "Your email is verified. Your account is awaiting administrator approval.",
-        "info"
-      );
-
-      setTimeout(() => {
-        location.replace("pending.html");
-      }, 1000);
-
-      return;
-
-    }
-
-    const name =
-      profile.fullName ||
-      user.displayName ||
-      "Student";
-
-    showMessage(
-      `Welcome back, ${name}! Opening your dashboard...`,
+    showAuthMessage(
+      message,
+      "Login successful. Opening your learning space...",
       "success"
     );
 
     setTimeout(() => {
-      location.replace("student/dashboard.html");
-    }, 900);
+
+      window.location.href = "student/dashboard.html";
+
+    }, 700);
+
 
   } catch (error) {
 
-    console.error("Student login error:", error);
+    console.error("Login error:", error);
 
-    const errors = {
-      "auth/invalid-credential":
-        "Incorrect email or password.",
-
-      "auth/user-not-found":
-        "No account exists with this email.",
-
-      "auth/invalid-email":
-        "Enter a valid email address.",
-
-      "auth/user-disabled":
-        "Your account has been disabled.",
-
-      "auth/too-many-requests":
-        "Too many attempts. Please wait.",
-
-      "auth/network-request-failed":
-        "Check your internet connection.",
-
-      "permission-denied":
-        "Your profile update was denied by Firebase security rules.",
-
-      "auth/unauthorized-domain":
-        "This website is not authorised in Firebase."
-    };
-
-    showMessage(
-      errors[error.code] || error.message ||
-      "Unable to sign in. Please try again.",
+    showAuthMessage(
+      message,
+      getFriendlyAuthError(error),
       "error"
     );
 
-  } finally {
-
-    busy = false;
-    setLoading(false);
+    setButtonLoading(button, false, "Log in");
 
   }
 
 });
-
-
-$("loginYear").textContent = new Date().getFullYear();
-
-console.log("Always Tutor student login initialized.");
