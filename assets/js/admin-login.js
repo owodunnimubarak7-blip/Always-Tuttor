@@ -1,4 +1,3 @@
-
 import { auth, db, authReady } from "./firebase.js";
 
 import {
@@ -16,15 +15,24 @@ const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const message = document.getElementById("adminLoginMessage");
 
+const ALLOWED_MESSAGE_TYPES = new Set(["notice", "error", "success"]);
+
 function showMessage(text, type = "error") {
     if (!message) return;
 
+    const safeType = ALLOWED_MESSAGE_TYPES.has(type) ? type : "error";
+
     message.textContent = text;
-    message.className = "notice " + type;
-    message.classList.remove("hidden");
+    message.classList.remove("notice", "error", "success", "hidden");
+    message.classList.add("notice");
+    if (safeType !== "notice") {
+        message.classList.add(safeType);
+    }
 }
 
 function getErrorMessage(error) {
+    const code = error && typeof error.code === "string" ? error.code : "";
+
     const errors = {
         "auth/invalid-email":
             "Please enter a valid email address.",
@@ -54,143 +62,113 @@ function getErrorMessage(error) {
             "Your GitHub Pages domain is not authorized in Firebase.",
 
         "permission-denied":
+            "Firestore denied access. Check your administrator record and security rules.",
+
+        "firestore/permission-denied":
             "Firestore denied access. Check your administrator record and security rules."
     };
 
-    return errors[error.code] ||
-        error.message ||
-        "An unexpected login error occurred.";
+    return (
+        errors[code] ||
+        (error && typeof error.message === "string" && error.message) ||
+        "An unexpected login error occurred."
+    );
 }
 
-if (!form) {
-    console.error("Administrator login form was not found.");
+async function safeSignOut() {
+    if (!auth.currentUser) return;
+    try {
+        await signOut(auth);
+    } catch (logoutError) {
+        console.error("Failed to sign out after failed check:", logoutError);
+    }
+}
+
+if (!form || !emailInput || !passwordInput) {
+    console.error("Administrator login form or required inputs were not found.");
 } else {
+    let isSubmitting = false;
 
-    form.addEventListener("submit", async function(event) {
-
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        if (isSubmitting) return;
 
         const email = emailInput.value.trim();
         const password = passwordInput.value;
-
-        const button = form.querySelector(
-            'button[type="submit"]'
-        );
+        const button = form.querySelector('button[type="submit"]');
+        const defaultButtonText = button ? button.textContent : "Secure Administrator Login";
 
         if (!email || !password) {
-            showMessage(
-                "Please enter your email and password."
-            );
+            showMessage("Please enter your email and password.", "error");
             return;
         }
 
-        button.disabled = true;
-        button.textContent = "Signing in...";
+        isSubmitting = true;
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Signing in...";
+        }
 
-        let user = null;
+        let shouldReenableButton = true;
 
         try {
-
-            showMessage(
-                "Connecting to your account...",
-                "notice"
-            );
+            showMessage("Connecting to your account...", "notice");
 
             await authReady;
 
-            // Authenticate using Firebase.
-            const result =
-                await signInWithEmailAndPassword(
-                    auth,
-                    email,
-                    password
-                );
+            const result = await signInWithEmailAndPassword(auth, email, password);
+            const user = result.user;
 
-            user = result.user;
+            if (button) {
+                button.textContent = "Verifying administrator...";
+            }
 
-            button.textContent = "Verifying administrator...";
-
-            // Get administrator record using Firebase UID.
-            const adminRef = doc(
-                db,
-                "admins",
-                user.uid
-            );
-
+            const adminRef = doc(db, "admins", user.uid);
             const adminSnapshot = await getDoc(adminRef);
 
             if (!adminSnapshot.exists()) {
-
-                await signOut(auth);
-                user = null;
-
+                await safeSignOut();
                 showMessage(
-                    "Login details are correct, but this account has no administrator record. Please check the admins collection."
+                    "Login details are correct, but this account has no administrator record. Please check the admins collection.",
+                    "error"
                 );
-
                 return;
             }
 
-            const admin = adminSnapshot.data();
+            const admin = adminSnapshot.data() || {};
+            const accountEmail = (user.email || "").trim().toLowerCase();
+            const adminEmail = (admin.email || "").trim().toLowerCase();
 
-            const accountEmail =
-                (user.email || "").trim().toLowerCase();
-
-            const adminEmail =
-                (admin.email || "").trim().toLowerCase();
-
-            // Strictly match the Firestore security rules.
             if (
                 admin.role !== "admin" ||
                 admin.active !== true ||
+                !accountEmail ||
                 adminEmail !== accountEmail
             ) {
-
-                await signOut(auth);
-                user = null;
-
+                await safeSignOut();
                 showMessage(
-                    "Administrator permission is invalid. Check the role, active status and email in Firestore."
+                    "Administrator permission is invalid. Check the role, active status and email in Firestore.",
+                    "error"
                 );
-
                 return;
             }
 
-            showMessage(
-                "Login successful. Opening dashboard...",
-                "success"
-            );
+            shouldReenableButton = false;
+            showMessage("Login successful. Opening dashboard...", "success");
 
-            // Correct path for GitHub Pages project hosting.
-            window.location.href =
-                new URL(
-                    "admin/dashboard.html",
-                    window.location.href
-                ).href;
-
+            // Adjust to "./dashboard.html" if this login page already lives at /admin/login.html.
+            window.location.href = new URL("admin/dashboard.html", window.location.href).href;
         } catch (error) {
-
-            console.error(
-                "Administrator login error:",
-                error
-            );
-
-            if (auth.currentUser) {
-                try {
-                    await signOut(auth);
-                } catch (logoutError) {
-                    console.error(logoutError);
-                }
-            }
-
-            showMessage(getErrorMessage(error));
-
+            console.error("Administrator login error:", error);
+            await safeSignOut();
+            showMessage(getErrorMessage(error), "error");
         } finally {
-
-            button.disabled = false;
-
-            button.textContent =
-                "Secure Administrator Login";
+            isSubmitting = false;
+            if (button && shouldReenableButton) {
+                button.disabled = false;
+                button.textContent = defaultButtonText || "Secure Administrator Login";
+            }
         }
     });
 }
