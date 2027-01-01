@@ -2,54 +2,140 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Login | Always Tutor</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#071A35">
+
+  <title>Student Login | Always Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+
+  <script type="module" src="assets/js/login.js"></script>
 </head>
-<body>
 
-<header>
-    <div class="bar">
-        <a class="brand" href="index.html">Always Tutor</a>
-        <a href="register.html">Register</a>
+<body class="auth-page">
+
+<div class="auth-layout">
+
+  <aside class="auth-side">
+
+    <a href="index.html" class="auth-brand">
+      Always<span>Tutor</span>
+    </a>
+
+    <div class="auth-side-content">
+
+      <h1>Welcome back to your learning space.</h1>
+
+      <p>
+        Continue learning, develop your knowledge
+        and keep moving towards your academic goals.
+      </p>
+
     </div>
-</header>
 
-<main>
-    <section class="panel narrow">
-        <h1>Student Login</h1>
+    <div class="auth-side-footer">
+      Your education. Your progress. Your future.
+    </div>
 
-        <p class="muted">
-            Sign in to access your examination dashboard.
-        </p>
+  </aside>
 
-        <form id="loginForm">
+  <main class="auth-main">
 
-            <label for="email">Email Address</label>
-            <input id="email" type="email"
-                autocomplete="username" required>
+    <div class="auth-card">
 
-            <label for="password">Password</label>
-            <input id="password" type="password"
-                autocomplete="current-password" required>
+      <a href="index.html" class="auth-back">
+        ← Back to homepage
+      </a>
 
-            <p id="loginMessage"
-                class="notice hidden"
-                role="status"
-                aria-live="polite"></p>
+      <h2>Welcome back</h2>
 
-            <button type="submit">Login</button>
-        </form>
+      <p class="auth-subtitle">
+        Sign in to continue to Always Tutor.
+      </p>
 
-        <p>
-            Don't have an account?
-            <a href="register.html">Register here</a>.
-        </p>
-    </section>
-</main>
+      <div
+        id="loginMessage"
+        class="auth-message"
+        role="alert"
+        aria-live="polite">
+      </div>
 
-<script type="module" src="assets/js/login.js"></script>
+      <form id="loginForm">
+
+        <div class="auth-field">
+
+          <label for="email">Email address</label>
+
+          <input
+            class="auth-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          >
+
+        </div>
+
+        <div class="auth-field">
+
+          <label for="password">Password</label>
+
+          <input
+            class="auth-input"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+        </div>
+
+        <div class="auth-row">
+
+          <label>
+            <input type="checkbox" id="showPassword">
+            Show password
+          </label>
+
+          <a href="forgot-password.html" class="auth-link">
+            Forgot password?
+          </a>
+
+        </div>
+
+        <button
+          type="submit"
+          class="auth-button"
+          id="loginButton">
+          Log in
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+        Don't have an account?
+        <a href="register.html" class="auth-link">
+          Create account
+        </a>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
 
 </body>
 </html>
