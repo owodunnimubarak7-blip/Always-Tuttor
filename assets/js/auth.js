@@ -1,116 +1,82 @@
-import { auth, db, authReady } from "./firebase.js";
+
+import { auth } from "./firebase-config.js";
+
 import {
-  onAuthStateChanged,
-  reload,
-  signOut
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import {
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-function waitForCurrentUser() {
-  if (auth.currentUser) return Promise.resolve(auth.currentUser);
-  return new Promise((resolve, reject) => {
-    let unsubscribe = () => {};
-    const timeout = setTimeout(() => {
-      unsubscribe();
-      reject(new Error("Authentication timed out. Please refresh and sign in again."));
-    }, 15000);
-    unsubscribe = onAuthStateChanged(auth, user => {
-      clearTimeout(timeout);
-      unsubscribe();
-      resolve(user);
-    }, error => {
-      clearTimeout(timeout);
-      unsubscribe();
-      reject(error);
-    });
-  });
+export async function initializeAuthPersistence() {
+  await setPersistence(auth, browserLocalPersistence);
 }
 
-export async function getUserProfile() {
-  await authReady;
-  const user = await waitForCurrentUser();
-  if (!user) {
-    window.location.replace("../login.html");
-    throw new Error("Please sign in to continue.");
-  }
+export function showAuthMessage(element, message, type = "info") {
+  if (!element) return;
 
-  await reload(user);
-  await user.getIdToken(true);
-
-  if (!user.emailVerified) {
-    await signOut(auth);
-    window.location.replace("../pending.html");
-    throw new Error("Please verify your email address before continuing.");
-  }
-
-  const snapshot = await getDoc(doc(db, "users", user.uid));
-  if (!snapshot.exists()) {
-    await signOut(auth);
-    window.location.replace("../login.html");
-    throw new Error("Your student profile could not be found.");
-  }
-
-  const profile = snapshot.data() || {};
-  if (profile.role !== "student") {
-    await signOut(auth);
-    window.location.replace("../login.html");
-    throw new Error("This area is for student accounts only.");
-  }
-
-  if (profile.status === "suspended" || profile.status === "rejected") {
-    await signOut(auth);
-    window.location.replace("../pending.html");
-    throw new Error("Your account is currently " + profile.status + ". Contact the administrator.");
-  }
-
-  if (profile.approved !== true || profile.status !== "approved") {
-    await signOut(auth);
-    window.location.replace("../pending.html");
-    throw new Error("Your account is awaiting administrator approval.");
-  }
-
-  return { user, profile };
+  element.textContent = message;
+  element.className = `auth-message show ${type}`;
 }
 
-export async function logout() {
-  await authReady;
-  await signOut(auth);
-  window.location.replace("../login.html");
+export function clearAuthMessage(element) {
+  if (!element) return;
+
+  element.textContent = "";
+  element.className = "auth-message";
 }
 
-export function formatDate(value) {
-  if (!value) return "Not available";
-  const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
-  return Number.isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
+export function getFriendlyAuthError(error) {
+  const code = error?.code || "";
+
+  const messages = {
+    "auth/email-already-in-use":
+      "This email address already has an account. Please log in instead.",
+
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/weak-password":
+      "Your password is too weak. Use at least 8 characters.",
+
+    "auth/user-not-found":
+      "No account was found with this email address.",
+
+    "auth/wrong-password":
+      "The password you entered is incorrect.",
+
+    "auth/invalid-credential":
+      "The email or password is incorrect.",
+
+    "auth/user-disabled":
+      "This account has been disabled. Contact the administrator.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please wait and try again.",
+
+    "auth/network-request-failed":
+      "Network error. Check your internet connection.",
+
+    "auth/operation-not-allowed":
+      "This authentication method is not enabled in Firebase.",
+
+    "auth/unauthorized-domain":
+      "This website domain is not authorised in Firebase Authentication.",
+
+    "auth/missing-password":
+      "Please enter your password.",
+
+    "auth/requires-recent-login":
+      "Please log in again before performing this operation."
+  };
+
+  return messages[code] ||
+    "Something went wrong. Please try again. If the problem continues, contact support.";
 }
 
-export function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-  })[character]);
+export function setButtonLoading(button, loading, normalText) {
+  if (!button) return;
+
+  button.disabled = loading;
+  button.textContent = loading
+    ? "Please wait..."
+    : normalText;
 }
-
-// Keep protected student pages hidden until their Firebase session is checked.
-let accessCheckRunning = false;
-if (document.body) document.body.style.visibility = "hidden";
-
-await authReady;
-onAuthStateChanged(auth, async user => {
-  if (accessCheckRunning) return;
-  accessCheckRunning = true;
-  try {
-    if (!user) {
-      window.location.replace("../login.html");
-      return;
-    }
-    await getUserProfile();
-    if (document.body) document.body.style.visibility = "visible";
-  } catch (error) {
-    console.error("Always Tutor student access check:", error);
-  } finally {
-    accessCheckRunning = false;
-  }
-});
