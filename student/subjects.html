@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
 <title>Choose Subject | Always Tutor</title>
 <link rel="stylesheet" href="../assets/css/style.css">
 <style>
@@ -14,9 +14,10 @@ header{background:linear-gradient(115deg,#0b1f3b,#173d68);color:#fff;box-shadow:
 header .bar{max-width:1180px;min-height:70px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{color:#fff!important;font-weight:850;font-size:19px;text-decoration:none;letter-spacing:-.03em}
 .navlinks{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.navlinks a{color:#e5eefb;text-decoration:none;font-size:13px;font-weight:650}
-.navlinks a:hover{color:#fff}
+.navlinks a,.navlinks button{color:#e5eefb;text-decoration:none;font-size:13px;font-weight:700;background:transparent;border:0;padding:8px 0;cursor:pointer}
+.navlinks a:hover,.navlinks button:hover{color:#fff}
 main{max-width:1180px;margin:32px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid var(--at-line);border-radius:24px;padding:clamp(18px,4vw,38px);box-shadow:0 12px 35px #102b5008}
 .subject-hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#102b50,#1e4d7c);color:#fff;border-radius:24px;padding:clamp(24px,5vw,42px);margin-bottom:22px;box-shadow:0 18px 42px #102b501c}
 .subject-hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-55px;top:-95px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
 .subject-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:850;color:#8ee6c5;margin:0 0 9px}
@@ -25,153 +26,211 @@ main{max-width:1180px;margin:32px auto;padding:0 18px}
 .subject-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--at-line);padding:16px;border-radius:16px;margin-bottom:18px;box-shadow:0 8px 25px #102b5008}
 .subject-tools label{font-size:12px;font-weight:800;color:var(--at-navy);margin:0}
 #search{max-width:380px;margin:0;border:1px solid #d9e2ed;border-radius:11px;padding:12px 14px;background:#f9fbfe}
-#subjects.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
-#subjects .card{position:relative;background:#fff;border:1px solid var(--at-line);border-radius:18px;padding:22px;box-shadow:0 10px 28px #102b5009;transition:transform .2s,box-shadow .2s,border-color .2s;display:flex;flex-direction:column;min-height:205px}
+#subjects.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;margin:0}
+#subjects .card{position:relative;background:#fff;border:1px solid var(--at-line);border-radius:18px;padding:22px;box-shadow:0 10px 28px #102b5009;transition:transform .2s,box-shadow .2s,border-color .2s;display:flex;flex-direction:column;min-height:205px;margin:0}
 #subjects .card:hover{transform:translateY(-3px);border-color:#b9cbed;box-shadow:0 16px 34px #102b5014}
 #subjects .card:before{content:"✦";display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#eaf2ff;color:var(--at-blue);font-size:18px;margin-bottom:16px}
 #subjects .card h3{margin:0 0 8px;color:var(--at-navy);font-size:18px}
 #subjects .card p{color:var(--at-muted);line-height:1.6;font-size:13px;margin:0 0 18px}
-#subjects .card .btn{display:inline-flex;align-items:center;justify-content:center;margin-top:auto;background:linear-gradient(100deg,#087f5b,#0b9b70);border-radius:10px;padding:11px 15px;text-decoration:none;font-weight:750}
+#subjects .card .btn{display:inline-flex;align-items:center;justify-content:center;margin-top:auto;background:linear-gradient(100deg,#087f5b,#0b9b70);border-radius:10px;padding:11px 15px;text-decoration:none;font-weight:750;color:#fff}
 #message{margin-top:16px}
-@media(max-width:600px){header .bar{padding:12px 15px}.navlinks{gap:12px}main{margin:20px auto;padding:0 12px}.subject-hero{border-radius:18px}.subject-tools{align-items:stretch}#search{max-width:none;width:100%}}
+.state{padding:22px;border:1px dashed #cbd8e8;border-radius:14px;color:#64748b;background:#f8fbff;text-align:center;grid-column:1/-1}
+.state.error{background:#fff7f7;border-color:#fecaca;color:#991b1b}
+.retry{margin-top:12px;background:#102b50;color:#fff;border:0;border-radius:9px;padding:10px 16px;font-weight:750;cursor:pointer}
+.subject-count{font-size:12px;color:#718096;margin:0 0 14px}
+@media(max-width:600px){header .bar{padding:12px 15px}.navlinks{gap:12px}main{margin:20px auto;padding:0 12px}.panel{border-radius:18px;padding:14px}.subject-hero{border-radius:18px}.subject-tools{align-items:stretch}#search{max-width:none;width:100%}}
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="bar">
     <a class="brand" href="dashboard.html">Always Tutor</a>
-    <nav class="navlinks">
+    <nav class="navlinks" aria-label="Student navigation">
       <a href="dashboard.html">Dashboard</a>
       <a href="results.html">Results</a>
-      <a href="#" id="logout">Logout</a>
+      <button id="logout" type="button">Logout</button>
     </nav>
   </div>
 </header>
-
 <main>
-
 <section class="panel">
-<div class="subject-hero"><p class="subject-eyebrow">Your examination hub</p><h1>Choose your subject</h1><p>Explore available subjects, prepare at your own pace, and launch your next examination with confidence.</p></div>
-
-
-
-
-
-<div class="subject-tools"><label for="search">Find a subject</label><input id="search" type="search" placeholder="Search subjects..."></div>
-
-<div id="subjects" class="grid">
-  Loading subjects...
-</div>
-
-<p id="message" class="notice" role="status"></p>
-
+  <div class="subject-hero">
+    <p class="subject-eyebrow">Your examination hub</p>
+    <h1>Choose your subject</h1>
+    <p>Explore available subjects, prepare at your own pace, and launch your next examination with confidence.</p>
+  </div>
+  <div class="subject-tools">
+    <label for="search">Find a subject</label>
+    <input id="search" type="search" placeholder="Search subjects..." autocomplete="off">
+  </div>
+  <p class="subject-count" id="subjectCount" aria-live="polite">Preparing your subject list...</p>
+  <div id="subjects" class="grid" aria-live="polite">
+    <div class="state">Loading available subjects…</div>
+  </div>
+  <p id="message" class="notice" role="status" aria-live="polite"></p>
 </section>
-
 </main>
-
 <script type="module">
-
-import { db } from "../firebase-config.js";
-
+import { auth, db, authReady } from "../firebase-config.js";
 import {
-  getUserProfile,
-  logout,
-  escapeHTML
-} from "../assets/js/auth.js";
-
+  onAuthStateChanged, reload, signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {
-  collection,
-  query,
-  where,
-  getDocs,
-  orderBy
+  collection, doc, getDoc, getDocs, query, where
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const container = document.querySelector("#subjects");
 const search = document.querySelector("#search");
 const message = document.querySelector("#message");
-
+const count = document.querySelector("#subjectCount");
+const logoutButton = document.querySelector("#logout");
 let allSubjects = [];
+let loading = false;
 
-try {
-
-  await getUserProfile();
-
-  const subjectsQuery = query(
-    collection(db, "subjects"),
-    where("active", "==", true),
-    orderBy("name")
-  );
-
-  const snapshot = await getDocs(subjectsQuery);
-
-  allSubjects = snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
-
-  renderSubjects(allSubjects);
-
-} catch (error) {
-
-  message.textContent = error.message;
-  message.className = "notice error";
-
+function waitForUser() {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      unsubscribe();
+      reject(new Error("Authentication is taking too long. Please refresh and try again."));
+    }, 15000);
+    const unsubscribe = onAuthStateChanged(auth, user => {
+      clearTimeout(timeout);
+      unsubscribe();
+      resolve(user);
+    }, error => {
+      clearTimeout(timeout);
+      unsubscribe();
+      reject(error);
+    });
+  });
 }
 
-function renderSubjects(subjects) {
-
+function showError(error) {
+  console.error("Always Tutor subject loading error:", error);
+  const code = error?.code || "";
+  let explanation = error?.message || "An unexpected error occurred.";
+  if (code === "permission-denied") {
+    explanation = "Access to subjects was denied. Please contact the administrator if your account is approved.";
+  } else if (code === "unavailable" || code === "network-request-failed") {
+    explanation = "A network problem prevented subjects from loading. Check your internet connection and try again.";
+  }
+  count.textContent = "Subjects could not be loaded";
   container.innerHTML = "";
+  const state = document.createElement("div");
+  state.className = "state error";
+  const text = document.createElement("p");
+  text.textContent = explanation;
+  const retry = document.createElement("button");
+  retry.className = "retry";
+  retry.type = "button";
+  retry.textContent = "Try again";
+  retry.addEventListener("click", loadSubjects);
+  state.append(text, retry);
+  container.appendChild(state);
+  message.textContent = "";
+  message.className = "notice";
+}
 
-  if (!subjects.length) {
-    container.textContent = "No available subjects found.";
+async function verifyStudent() {
+  await authReady;
+  const user = await waitForUser();
+  if (!user) {
+    location.replace("../login.html");
+    throw new Error("Please sign in to continue.");
+  }
+  await reload(user);
+  if (!user.emailVerified) {
+    await signOut(auth);
+    location.replace("../pending.html");
+    throw new Error("Please verify your email before continuing.");
+  }
+  const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+  if (!profileSnapshot.exists()) {
+    await signOut(auth);
+    location.replace("../login.html");
+    throw new Error("Your student profile could not be found.");
+  }
+  const profile = profileSnapshot.data();
+  if (profile.role !== "student" || profile.approved !== true || profile.status !== "approved") {
+    await signOut(auth);
+    location.replace("../pending.html");
+    throw new Error("Your account has not been approved yet.");
+  }
+}
+
+async function loadSubjects() {
+  if (loading) return;
+  loading = true;
+  search.disabled = true;
+  count.textContent = "Loading available subjects…";
+  container.innerHTML = '<div class="state">Loading available subjects…</div>';
+  message.textContent = "";
+  message.className = "notice";
+  try {
+    await verifyStudent();
+    const subjectsQuery = query(collection(db, "subjects"), where("active", "==", true));
+    const snapshot = await getDocs(subjectsQuery);
+    allSubjects = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+      .filter(subject => typeof subject.name === "string" && subject.name.trim())
+      .sort((a, b) => a.name.localeCompare(b.name));
+    renderSubjects();
+  } catch (error) {
+    showError(error);
+  } finally {
+    loading = false;
+    search.disabled = false;
+  }
+}
+
+function renderSubjects() {
+  const term = search.value.trim().toLowerCase();
+  const filtered = allSubjects.filter(subject =>
+    subject.name.toLowerCase().includes(term) ||
+    (subject.description || "").toLowerCase().includes(term)
+  );
+  container.innerHTML = "";
+  count.textContent = filtered.length === allSubjects.length
+    ? `${allSubjects.length} ${allSubjects.length === 1 ? "subject" : "subjects"} available`
+    : `${filtered.length} of ${allSubjects.length} subjects`;
+  if (!filtered.length) {
+    const state = document.createElement("div");
+    state.className = "state";
+    state.textContent = allSubjects.length
+      ? "No subjects match your search. Try another keyword."
+      : "No active subjects are available yet. Please check again later.";
+    container.appendChild(state);
     return;
   }
-
-  subjects.forEach(subject => {
-
+  filtered.forEach(subject => {
     const card = document.createElement("article");
     card.className = "card";
-
     const heading = document.createElement("h3");
-    heading.textContent = subject.name || "Unnamed subject";
-
+    heading.textContent = subject.name;
     const description = document.createElement("p");
-    description.textContent =
-      subject.description || "Choose this subject to view its examinations.";
-
+    description.textContent = subject.description || "Choose this subject to view its available examinations.";
     const link = document.createElement("a");
     link.className = "btn";
     link.href = `exams.html?subject=${encodeURIComponent(subject.id)}`;
     link.textContent = "View Examinations";
-
     card.append(heading, description, link);
     container.appendChild(card);
-
   });
-
 }
 
-search.addEventListener("input", () => {
-
-  const term = search.value.trim().toLowerCase();
-
-  renderSubjects(
-    allSubjects.filter(subject =>
-      (subject.name || "").toLowerCase().includes(term)
-    )
-  );
-
+search.addEventListener("input", renderSubjects);
+logoutButton.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+  try {
+    await signOut(auth);
+    location.replace("../login.html");
+  } catch (error) {
+    message.textContent = "Unable to log out. Please try again.";
+    message.className = "notice error";
+    logoutButton.disabled = false;
+  }
 });
 
-document.querySelector("#logout").addEventListener("click", async event => {
-  event.preventDefault();
-  await logout();
-});
-
+loadSubjects();
 </script>
-
 </body>
 </html>
