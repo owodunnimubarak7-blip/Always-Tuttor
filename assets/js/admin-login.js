@@ -1,5 +1,9 @@
 
-import { auth, db, authReady } from "./firebase.js";
+import {
+  auth,
+  db,
+  authReady
+} from "./firebase.js";
 
 import {
   signInWithEmailAndPassword,
@@ -18,6 +22,7 @@ const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const message = document.getElementById("adminLoginMessage");
 const button = document.getElementById("adminLoginButton");
+const toggle = document.getElementById("togglePassword");
 
 let busy = false;
 
@@ -36,41 +41,15 @@ function loading(value) {
 }
 
 
-function explain(error) {
+toggle?.addEventListener("click", () => {
 
-  const errors = {
-    "auth/invalid-email":
-      "Enter a valid administrator email.",
+  const visible = passwordInput.type === "password";
 
-    "auth/invalid-credential":
-      "Incorrect administrator email or password.",
+  passwordInput.type = visible ? "text" : "password";
 
-    "auth/user-not-found":
-      "No account exists with this email.",
+  toggle.textContent = visible ? "Hide" : "Show";
 
-    "auth/wrong-password":
-      "Incorrect password.",
-
-    "auth/user-disabled":
-      "This administrator account is disabled.",
-
-    "auth/too-many-requests":
-      "Too many login attempts. Please wait.",
-
-    "auth/network-request-failed":
-      "Network connection failed.",
-
-    "auth/operation-not-allowed":
-      "Enable Email/Password authentication in Firebase.",
-
-    "auth/unauthorized-domain":
-      "This website domain is not authorised in Firebase."
-  };
-
-  return errors[error.code] ||
-    error.message ||
-    "Administrator authentication failed.";
-}
+});
 
 
 form.addEventListener("submit", async event => {
@@ -100,9 +79,11 @@ form.addEventListener("submit", async event => {
       password
     );
 
-    const user = credential.user;
+    let user = credential.user;
 
     await reload(user);
+
+    user = auth.currentUser;
 
     if (!user.emailVerified) {
       throw new Error(
@@ -116,17 +97,19 @@ form.addEventListener("submit", async event => {
 
     if (!snapshot.exists()) {
       throw new Error(
-        "No administrator record exists for this account. Complete the authorised administrator setup first."
+        "This account has not been provisioned as an administrator."
       );
     }
 
     const admin = snapshot.data();
 
-    const accountEmail =
-      String(user.email || "").trim().toLowerCase();
+    const accountEmail = String(user.email || "")
+      .trim()
+      .toLowerCase();
 
-    const recordEmail =
-      String(admin.email || "").trim().toLowerCase();
+    const recordEmail = String(admin.email || "")
+      .trim()
+      .toLowerCase();
 
     if (
       admin.role !== "admin" ||
@@ -135,20 +118,12 @@ form.addEventListener("submit", async event => {
       accountEmail !== recordEmail
     ) {
       throw new Error(
-        "Administrator access denied. Your administrator record is inactive or incorrect."
-      );
-    }
-
-    const token = await user.getIdTokenResult(true);
-
-    if (token.claims.admin !== true) {
-      throw new Error(
-        "Your administrator custom claim is missing. Contact the system administrator."
+        "Administrator access denied. Check your administrator record."
       );
     }
 
     showMessage(
-      "Authentication successful. Opening administration centre...",
+      "Authentication successful. Opening your dashboard...",
       "success"
     );
 
@@ -161,12 +136,32 @@ form.addEventListener("submit", async event => {
     if (auth.currentUser) {
       try {
         await signOut(auth);
-      } catch (signOutError) {
-        console.error("Cleanup error:", signOutError);
+      } catch (cleanupError) {
+        console.error(cleanupError);
       }
     }
 
-    showMessage(explain(error));
+    const errors = {
+      "auth/invalid-credential":
+        "Incorrect administrator email or password.",
+
+      "auth/invalid-email":
+        "Enter a valid email address.",
+
+      "auth/too-many-requests":
+        "Too many login attempts. Please wait.",
+
+      "auth/network-request-failed":
+        "Network connection failed.",
+
+      "auth/unauthorized-domain":
+        "This website domain is not authorised in Firebase."
+    };
+
+    showMessage(
+      errors[error.code] || error.message ||
+      "Administrator login failed."
+    );
 
   } finally {
 
@@ -178,4 +173,4 @@ form.addEventListener("submit", async event => {
 });
 
 
-console.log("Always Tutor administrator login initialized.");
+console.log("Always Tutor admin login initialized.");
