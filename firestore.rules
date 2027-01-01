@@ -7,39 +7,33 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function adminPath() {
+      return /databases/$(database)/documents/admins/$(request.auth.uid);
+    }
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
     // Administrator access is granted only by a pre-provisioned
     // admins/{uid} record. Client writes to this collection are denied.
     function isAdmin() {
       return signedIn()
-        && exists(
-          /databases/$(database)/documents/admins/$(request.auth.uid)
-        )
-        && get(
-          /databases/$(database)/documents/admins/$(request.auth.uid)
-        ).data.role == "admin"
-        && get(
-          /databases/$(database)/documents/admins/$(request.auth.uid)
-        ).data.active == true
-        && get(
-          /databases/$(database)/documents/admins/$(request.auth.uid)
-        ).data.email == request.auth.token.email;
+        && exists(adminPath())
+        && get(adminPath()).data.role == "admin"
+        && get(adminPath()).data.active == true
+        && get(adminPath()).data.email is string
+        && request.auth.token.email is string
+        && get(adminPath()).data.email.lower() == request.auth.token.email.lower();
     }
 
     function isApprovedStudent() {
       return signedIn()
         && request.auth.token.email_verified == true
-        && exists(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        )
-        && get(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        ).data.role == "student"
-        && get(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        ).data.approved == true
-        && get(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        ).data.status == "approved";
+        && exists(userPath())
+        && get(userPath()).data.role == "student"
+        && get(userPath()).data.approved == true
+        && get(userPath()).data.status == "approved";
     }
 
     match /admins/{adminId} {
@@ -61,7 +55,9 @@ service cloud.firestore {
         && request.resource.data.role == "student"
         && request.resource.data.approved == false
         && request.resource.data.status == "pending"
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.email is string
+        && request.auth.token.email is string
+        && request.resource.data.email.lower() == request.auth.token.email.lower();
 
       allow update: if (
         signedIn()
@@ -82,10 +78,14 @@ service cloud.firestore {
             "rejectedAt", "rejectedBy", "suspendedAt", "suspendedBy"
           ])
         && (
-          request.resource.data.status != "approved"
-          || (
-            request.resource.data.approved == true
+          (
+            request.resource.data.status == "approved"
+            && request.resource.data.approved == true
             && resource.data.emailVerified == true
+          )
+          || (
+            request.resource.data.status in ["pending", "rejected", "suspended"]
+            && request.resource.data.approved == false
           )
         )
       );
