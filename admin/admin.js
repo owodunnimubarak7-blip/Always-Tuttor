@@ -30,11 +30,29 @@ export async function requireAdmin() {
     throw new Error("Administrator login required.");
   }
 
-  const token = await user.getIdTokenResult(true);
+  // Use the same administrator record checked by admin-login.js.
+  // The document ID must be the Firebase Authentication UID.
+  const adminSnapshot = await getDoc(doc(db, "admins", user.uid));
 
-  if (token.claims.admin !== true) {
-    location.replace("../student/dashboard.html");
-    throw new Error("Administrator permission required.");
+  if (!adminSnapshot.exists()) {
+    await signOut(auth);
+    location.replace("../admin-login.html");
+    throw new Error("Administrator record not found for this account.");
+  }
+
+  const admin = adminSnapshot.data();
+  const accountEmail = String(user.email || "").trim().toLowerCase();
+  const recordEmail = String(admin.email || "").trim().toLowerCase();
+
+  if (
+    admin.role !== "admin" ||
+    admin.active !== true ||
+    !accountEmail ||
+    recordEmail !== accountEmail
+  ) {
+    await signOut(auth);
+    location.replace("../admin-login.html");
+    throw new Error("Administrator access denied. Check your administrator record.");
   }
 
   return user;
