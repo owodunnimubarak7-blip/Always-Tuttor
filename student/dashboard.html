@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,161 +6,38 @@
 <title>Student Dashboard | Always Tutor</title>
 <link rel="stylesheet" href="../assets/css/style.css">
 </head>
-
 <body>
-
-<header>
-  <div class="bar">
-    <a class="brand" href="dashboard.html">Always Tutor</a>
-    <nav class="navlinks">
-      <a href="subjects.html">Examinations</a>
-      <a href="results.html">Results</a>
-      <a href="profile.html">Profile</a>
-      <a href="#" id="logout">Logout</a>
-    </nav>
-  </div>
-</header>
-
+<header><div class="bar">
+<a class="brand" href="dashboard.html">Always Tutor</a>
+<nav class="navlinks"><a href="subjects.html">Examinations</a><a href="results.html">Results</a><a href="profile.html">Profile</a><a href="#" id="logout">Logout</a></nav>
+</div></header>
 <main>
-
-<section class="hero">
-  <h1 id="welcome">Welcome!</h1>
-  <p class="muted">
-    Your learning and examination dashboard.
-  </p>
-  <span class="pill" id="approval">Checking account...</span>
-</section>
-
+<section class="hero"><h1 id="welcome">Welcome!</h1><p class="muted">Your learning and examination dashboard.</p><span class="pill" id="approval">Checking account...</span></section>
 <section class="grid">
-
-  <article class="card">
-    <h3>Available Examinations</h3>
-    <h2 id="examCount">--</h2>
-    <a class="btn" href="subjects.html">View Examinations</a>
-  </article>
-
-  <article class="card">
-    <h3>My Results</h3>
-    <p class="muted">View your released examination results.</p>
-    <a class="btn secondary" href="results.html">View Results</a>
-  </article>
-
-  <article class="card">
-    <h3>My Profile</h3>
-    <p class="muted">Manage your participant information.</p>
-    <a class="btn secondary" href="profile.html">Open Profile</a>
-  </article>
-
+<article class="card"><h3>Available Examinations</h3><h2 id="examCount">--</h2><p class="muted">Choose a subject and enter an available examination.</p><a class="btn" href="subjects.html">See My Examinations</a></article>
+<article class="card"><h3>My Results</h3><p class="muted">Review your submitted examination results.</p><a class="btn secondary" href="results.html">View My Results</a></article>
+<article class="card"><h3>My Profile</h3><p class="muted">Manage your participant information.</p><a class="btn secondary" href="profile.html">Open Profile</a></article>
 </section>
-
-<section class="panel">
-  <h2>Recent Activity</h2>
-  <div id="activity">
-    Loading your examination history...
-  </div>
-</section>
-
+<section class="panel"><h2>Recent Activity</h2><div id="activity">Loading your examination history...</div></section>
 <p id="message" class="notice" role="status"></p>
-
 </main>
-
 <script type="module">
-
 import { db } from "../firebase-config.js";
-
-import {
-  getUserProfile,
-  logout,
-  formatDate,
-  escapeHTML
-} from "../assets/js/auth.js";
-
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-  limit,
-  orderBy
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const message = document.querySelector("#message");
-
-try {
-
-  const { user, profile } = await getUserProfile();
-
-  document.querySelector("#welcome").textContent =
-    `Welcome, ${profile.fullName || user.displayName || "Student"}!`;
-
-  document.querySelector("#approval").textContent =
-    "Approved Participant";
-
-  const subjectQuery = query(
-    collection(db, "subjects"),
-    where("active", "==", true)
-  );
-
-  const subjectSnapshot = await getDocs(subjectQuery);
-
-  document.querySelector("#examCount").textContent =
-    subjectSnapshot.size;
-
-  const activityQuery = query(
-    collection(db, "users", user.uid, "attempts"),
-    orderBy("submittedAt", "desc"),
-    limit(5)
-  );
-
-  const activitySnapshot = await getDocs(activityQuery);
-
-  const activityElement = document.querySelector("#activity");
-
-  if (activitySnapshot.empty) {
-
-    activityElement.textContent =
-      "You have not completed any examinations yet.";
-
-  } else {
-
-    activityElement.innerHTML = "";
-
-    activitySnapshot.forEach(item => {
-
-      const data = item.data();
-
-      const article = document.createElement("article");
-      article.className = "question";
-
-      const heading = document.createElement("h3");
-      heading.textContent = data.examTitle || "Examination";
-
-      const details = document.createElement("p");
-      details.textContent =
-        `Status: ${data.status || "Submitted"} | Date: ${formatDate(data.submittedAt)}`;
-
-      article.append(heading, details);
-      activityElement.appendChild(article);
-
-    });
-
-  }
-
-} catch (error) {
-
-  message.textContent = error.message;
-  message.className = "notice error";
-
-}
-
-document.querySelector("#logout").addEventListener("click", async (event) => {
-  event.preventDefault();
-  await logout();
-});
-
+import { getUserProfile, logout, formatDate } from "../assets/js/auth.js";
+import { collection, query, where, getDocs, limit, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+const message=document.querySelector("#message");
+try{
+const {user,profile}=await getUserProfile();
+document.querySelector("#welcome").textContent=\`Welcome, \${profile.fullName||user.displayName||"Student"}!\`;
+document.querySelector("#approval").textContent="Approved Participant";
+const subjectSnapshot=await getDocs(query(collection(db,"subjects"),where("active","==",true)));
+document.querySelector("#examCount").textContent=subjectSnapshot.size;
+const activitySnapshot=await getDocs(query(collection(db,"users",user.uid,"attempts"),orderBy("submittedAt","desc"),limit(5)));
+const activityElement=document.querySelector("#activity");
+if(activitySnapshot.empty){activityElement.textContent="You have not completed any examinations yet.";}
+else{activityElement.replaceChildren();activitySnapshot.forEach(item=>{const data=item.data();const article=document.createElement("article");article.className="question";const heading=document.createElement("h3");heading.textContent=data.examTitle||"Examination";const details=document.createElement("p");details.textContent=\`Score: \${data.score??"Pending"} | Status: \${data.status||"Submitted"} | Date: \${formatDate(data.submittedAt)}\`;article.append(heading,details);activityElement.appendChild(article);});}
+}catch(error){message.textContent=error.message;message.className="notice error";}
+document.querySelector("#logout").addEventListener("click",async event=>{event.preventDefault();await logout();});
 </script>
-
-<script type="module" src="../assets/js/auth.js"></script>
-
 </body>
 </html>
