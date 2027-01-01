@@ -1,16 +1,12 @@
 
-import { auth, db } from "./firebase.js";
+import { auth } from "./firebase-config.js";
 
 import {
   onAuthStateChanged,
   sendEmailVerification,
-  reload
+  reload,
+  signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-  doc,
-  updateDoc
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
   showAuthMessage,
@@ -39,7 +35,7 @@ onAuthStateChanged(auth, user => {
 
     showAuthMessage(
       message,
-      "Please log in before verifying your email.",
+      "Please log in or register to access email verification.",
       "info"
     );
 
@@ -65,44 +61,34 @@ checkButton.addEventListener("click", async () => {
 
     await reload(currentUser);
 
-    if (!currentUser.emailVerified) {
+    if (currentUser.emailVerified) {
 
       showAuthMessage(
         message,
-        "Email verification has not been detected yet. Open the email link and try again.",
+        "Your email has been verified successfully! Your account will now proceed to the next stage.",
+        "success"
+      );
+
+      // Student approval and dashboard access
+      // will be implemented in Batch 3.
+
+      setTimeout(() => {
+        window.location.href = "pending-approval.html";
+      }, 1200);
+
+    } else {
+
+      showAuthMessage(
+        message,
+        "We have not detected verification yet. Open the verification email and try again.",
         "info"
       );
 
-      return;
     }
-
-    // Refresh the verified email claim.
-
-    await currentUser.getIdToken(true);
-
-    // Update only the permitted profile field.
-
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        emailVerified: true
-      }
-    );
-
-    showAuthMessage(
-      message,
-      "Email successfully verified. Your account is now awaiting administrator approval.",
-      "success"
-    );
-
-    setTimeout(() => {
-      window.location.href = "pending.html";
-    }, 1200);
-
 
   } catch (error) {
 
-    console.error("Verification error:", error);
+    console.error("Verification check error:", error);
 
     showAuthMessage(
       message,
@@ -112,11 +98,13 @@ checkButton.addEventListener("click", async () => {
 
   } finally {
 
-    setButtonLoading(
-      checkButton,
-      false,
-      "I've verified my email"
-    );
+    if (!currentUser?.emailVerified) {
+      setButtonLoading(
+        checkButton,
+        false,
+        "I've verified my email"
+      );
+    }
 
   }
 
@@ -141,7 +129,7 @@ resendButton.addEventListener("click", async () => {
 
       showAuthMessage(
         message,
-        "Your email is already verified.",
+        "Your email is already verified. Continue to the next stage.",
         "success"
       );
 
@@ -152,11 +140,13 @@ resendButton.addEventListener("click", async () => {
 
     showAuthMessage(
       message,
-      "A new verification email has been sent.",
+      "A new verification email has been sent. Please check your inbox and spam folder.",
       "success"
     );
 
   } catch (error) {
+
+    console.error("Resend verification error:", error);
 
     showAuthMessage(
       message,
