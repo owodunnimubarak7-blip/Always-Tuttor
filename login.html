@@ -4,198 +4,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#071A35">
 
   <title>Student Login | Always Tutor</title>
 
-  <meta name="description" content="Sign in securely to your Always Tutor student account and continue your academic journey.">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/student-login.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
 
   <script type="module" src="assets/js/login.js"></script>
 </head>
 
-<body>
+<body class="auth-page">
 
-  <main class="login-layout">
+<div class="auth-layout">
 
-    <section class="login-brand-panel">
+  <aside class="auth-side">
 
-      <a href="index.html" class="brand">
-        <span class="brand-logo">A</span>
-        <span>Always <b>Tutor</b></span>
-      </a>
+    <a href="index.html" class="auth-brand">
+      Always<span>Tutor</span>
+    </a>
 
-      <div class="brand-content">
+    <div class="auth-side-content">
 
-        <span class="eyebrow">YOUR ACADEMIC JOURNEY</span>
+      <h1>Welcome back to your learning space.</h1>
 
-        <h1>
-          Learn today.<br>
-          Lead tomorrow.
-        </h1>
-
-        <p>
-          Your learning environment is waiting.
-          Sign in to access examinations, results
-          and your personal academic dashboard.
-        </p>
-
-        <div class="brand-features">
-
-          <div>
-            <span class="feature-icon">✓</span>
-            Secure student accounts
-          </div>
-
-          <div>
-            <span class="feature-icon">✓</span>
-            Personal academic dashboard
-          </div>
-
-          <div>
-            <span class="feature-icon">✓</span>
-            Examination and result tracking
-          </div>
-
-        </div>
-
-      </div>
-
-      <p class="brand-footer">
-        © <span id="loginYear"></span> Always Tutor.
-        Learn. Grow. Excel.
+      <p>
+        Continue learning, develop your knowledge
+        and keep moving towards your academic goals.
       </p>
 
-    </section>
+    </div>
 
+    <div class="auth-side-footer">
+      Your education. Your progress. Your future.
+    </div>
 
-    <section class="login-form-panel">
+  </aside>
 
-      <div class="login-card">
+  <main class="auth-main">
 
-        <a href="index.html" class="back-link">
-          ← Back to homepage
-        </a>
+    <div class="auth-card">
 
-        <div class="login-heading">
+      <a href="index.html" class="auth-back">
+        ← Back to homepage
+      </a>
 
-          <div class="login-icon">
-            <span>↗</span>
-          </div>
+      <h2>Welcome back</h2>
 
-          <h2>Welcome back!</h2>
+      <p class="auth-subtitle">
+        Sign in to continue to Always Tutor.
+      </p>
 
-          <p>
-            Enter your details to access your student account.
-          </p>
-
-        </div>
-
-
-        <div
-          id="loginMessage"
-          class="login-message"
-          role="alert"
-          aria-live="polite">
-        </div>
-
-
-        <form id="loginForm" novalidate>
-
-          <div class="form-group">
-
-            <label for="email">Email address</label>
-
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="Enter your registered email"
-              autocomplete="username"
-              required
-            >
-
-          </div>
-
-
-          <div class="form-group">
-
-            <div class="password-label">
-
-              <label for="password">Password</label>
-
-              <a href="forgot-password.html">
-                Forgot password?
-              </a>
-
-            </div>
-
-            <div class="password-wrapper">
-
-              <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-              >
-
-              <button
-                type="button"
-                id="togglePassword"
-                class="password-toggle"
-                aria-label="Show password"
-                aria-pressed="false">
-                Show
-              </button>
-
-            </div>
-
-          </div>
-
-
-          <button
-            type="submit"
-            id="loginButton"
-            class="login-button">
-
-            <span id="buttonText">Sign in securely</span>
-
-            <span id="buttonSpinner" class="spinner"></span>
-
-          </button>
-
-
-        </form>
-
-
-        <div class="login-divider">
-          <span>New to Always Tutor?</span>
-        </div>
-
-
-        <a href="register.html" class="register-button">
-          Create a student account
-        </a>
-
-
-        <p class="security-note">
-          <span>♢</span>
-          Your account is protected by Firebase Authentication.
-        </p>
-
+      <div
+        id="loginMessage"
+        class="auth-message"
+        role="alert"
+        aria-live="polite">
       </div>
 
-    </section>
+      <form id="loginForm">
+
+        <div class="auth-field">
+
+          <label for="email">Email address</label>
+
+          <input
+            class="auth-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          >
+
+        </div>
+
+        <div class="auth-field">
+
+          <label for="password">Password</label>
+
+          <input
+            class="auth-input"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+        </div>
+
+        <div class="auth-row">
+
+          <label>
+            <input type="checkbox" id="showPassword">
+            Show password
+          </label>
+
+          <a href="forgot-password.html" class="auth-link">
+            Forgot password?
+          </a>
+
+        </div>
+
+        <button
+          type="submit"
+          class="auth-button"
+          id="loginButton">
+          Log in
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+        Don't have an account?
+        <a href="register.html" class="auth-link">
+          Create account
+        </a>
+      </div>
+
+    </div>
 
   </main>
+
+</div>
 
 </body>
 </html>
