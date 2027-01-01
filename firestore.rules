@@ -23,6 +23,23 @@ service cloud.firestore {
         ).data.email == request.auth.token.email;
     }
 
+    function isApprovedStudent() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        )
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.role == "student"
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.approved == true
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.status == "approved";
+    }
+
     match /admins/{adminId} {
       allow get: if signedIn()
         && request.auth.uid == adminId;
@@ -31,7 +48,6 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-
       allow get: if isAdmin()
         || (signedIn() && request.auth.uid == userId);
 
@@ -46,16 +62,13 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email;
 
       allow update: if (
-
         signedIn()
         && request.auth.uid == userId
         && request.auth.token.email_verified == true
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly(["emailVerified"])
         && request.resource.data.emailVerified == true
-
       ) || (
-
         isAdmin()
         && resource.data.role == "student"
         && request.resource.data.role == resource.data.role
@@ -63,14 +76,8 @@ service cloud.firestore {
         && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly([
-            "approved",
-            "status",
-            "approvedAt",
-            "approvedBy",
-            "rejectedAt",
-            "rejectedBy",
-            "suspendedAt",
-            "suspendedBy"
+            "approved", "status", "approvedAt", "approvedBy",
+            "rejectedAt", "rejectedBy", "suspendedAt", "suspendedBy"
           ])
         && (
           request.resource.data.status != "approved"
@@ -79,10 +86,17 @@ service cloud.firestore {
             && resource.data.emailVerified == true
           )
         )
-
       );
 
       allow delete: if false;
+    }
+
+    // Approved, email-verified students can read active subjects only.
+    // Administrators can read and manage all subjects.
+    match /subjects/{subjectId} {
+      allow get, list: if isAdmin()
+        || (isApprovedStudent() && resource.data.active == true);
+      allow create, update, delete: if isAdmin();
     }
 
     match /system/{document=**} {
