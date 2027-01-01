@@ -9,9 +9,7 @@ import {
 
 import {
   doc,
-  getDoc,
-  setDoc,
-  serverTimestamp
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
@@ -89,29 +87,15 @@ form.addEventListener("submit", async event => {
     const profileSnapshot =
       await getDoc(doc(db, "users", user.uid));
 
-    
-if (!profileSnapshot.exists()) {
-  const legacyProfile = {
-    uid: user.uid,
-    fullName: user.displayName || email.split("@")[0],
-    email: user.email,
-    phone: "",
-    role: "student",
-    approved: false,
-    status: "pending",
-    emailVerified: true,
-    createdAt: serverTimestamp()
-  };
+    if (!profileSnapshot.exists()) {
 
-  await setDoc(
-    doc(db, "users", user.uid),
-    legacyProfile
-  );
+      await signOut(auth);
 
-  window.location.replace("pending.html");
-  return;
-}
+      throw new Error(
+        "Your student profile is missing. Please contact the administrator."
+      );
 
+    }
 
     const profile = profileSnapshot.data();
 
