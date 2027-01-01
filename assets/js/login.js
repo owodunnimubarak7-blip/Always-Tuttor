@@ -1,5 +1,5 @@
 
-import { auth, db } from "./firebase.js";
+import { auth, db, authReady } from "./firebase.js";
 
 import {
   signInWithEmailAndPassword,
@@ -9,105 +9,230 @@ import {
 
 import {
   doc,
-  getDoc
+  getDoc,
+  setDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-import {
-  initializeAuthPersistence,
-  showAuthMessage,
-  clearAuthMessage,
-  getFriendlyAuthError,
-  setButtonLoading
-} from "./auth.js";
 
 
 const form = document.getElementById("loginForm");
-const message = document.getElementById("loginMessage");
 const button = document.getElementById("loginButton");
+const buttonText = document.getElementById("buttonText");
+const message = document.getElementById("loginMessage");
 
-const passwordInput =
-  document.getElementById("password");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
 
-const showPassword =
-  document.getElementById("showPassword");
+const togglePassword = document.getElementById("togglePassword");
 
 
-showPassword?.addEventListener("change", () => {
-  passwordInput.type =
-    showPassword.checked ? "text" : "password";
+// Display messages.
+
+function showMessage(text, type = "info") {
+  message.textContent = text;
+  message.className = `login-message show ${type}`;
+}
+
+
+// Button loading state.
+
+function setLoading(loading) {
+  button.disabled = loading;
+  button.classList.toggle("loading", loading);
+
+  buttonText.textContent = loading
+    ? "Signing you in..."
+    : "Sign in securely";
+}
+
+
+// Friendly Firebase errors.
+
+function getErrorMessage(error) {
+
+  const messages = {
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/invalid-credential":
+      "Incorrect email or password. Please check your details.",
+
+    "auth/user-not-found":
+      "No account exists with this email address.",
+
+    "auth/wrong-password":
+      "Your password is incorrect.",
+
+    "auth/user-disabled":
+      "Your account has been disabled. Contact the administrator.",
+
+    "auth/too-many-requests":
+      "Too many login attempts. Please wait and try again.",
+
+    "auth/network-request-failed":
+      "Network connection failed. Check your internet connection.",
+
+    "auth/operation-not-allowed":
+      "Email and password login is not enabled in Firebase.",
+
+    "auth/unauthorized-domain":
+      "This website domain is not authorised in Firebase.",
+
+    "permission-denied":
+      "Firebase denied access to your student profile. Please contact support."
+  };
+
+  return messages[error.code] ||
+    error.message ||
+    "Unable to log in. Please try again.";
+}
+
+
+// Password visibility.
+
+togglePassword.addEventListener("click", () => {
+
+  const visible = passwordInput.type === "password";
+
+  passwordInput.type = visible ? "text" : "password";
+
+  togglePassword.textContent = visible ? "Hide" : "Show";
+
+  togglePassword.setAttribute(
+    "aria-label",
+    visible ? "Hide password" : "Show password"
+  );
+
+  togglePassword.setAttribute(
+    "aria-pressed",
+    String(visible)
+  );
+
 });
 
+
+// Main student login.
 
 form.addEventListener("submit", async event => {
 
   event.preventDefault();
 
-  clearAuthMessage(message);
-
-  const email =
-    document.getElementById("email").value.trim();
+  const email = emailInput.value.trim().toLowerCase();
 
   const password = passwordInput.value;
 
-  setButtonLoading(button, true, "Log in");
+  if (!email || !password) {
+    showMessage(
+      "Please enter your email address and password.",
+      "error"
+    );
+    return;
+  }
 
+  setLoading(true);
+
+  message.className = "login-message";
 
   try {
 
-    await initializeAuthPersistence();
+    // Wait for Firebase initialization and persistence.
 
-    const credential =
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+    await authReady;
+
+    // Authenticate student.
+
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
     const user = credential.user;
 
+    // Refresh the user's account information.
+
     await reload(user);
+
+    // Email verification is compulsory.
 
     if (!user.emailVerified) {
 
-      showAuthMessage(
-        message,
-        "Please verify your email address before continuing.",
+      showMessage(
+        "Your email address has not been verified. Redirecting you to email verification...",
         "info"
       );
 
       setTimeout(() => {
-        window.location.href = "verify-email.html";
-      }, 900);
+        window.location.replace("verify-email.html");
+      }, 1200);
 
       return;
     }
 
+    // Refresh Firebase security token.
+
     await user.getIdToken(true);
 
-    const profileSnapshot =
-      await getDoc(doc(db, "users", user.uid));
+    // Retrieve the student's Firestore profile.
+
+    const profileRef = doc(db, "users", user.uid);
+
+    let profileSnapshot = await getDoc(profileRef);
+
+
+    // Support older verified accounts without a profile.
+    // Such accounts are created as PENDING, never approved.
 
     if (!profileSnapshot.exists()) {
 
-      await signOut(auth);
+      const newProfile = {
+        uid: user.uid,
+        fullName: user.displayName || email.split("@")[0],
+        email: user.email,
+        phone: "",
+        role: "student",
+        approved: false,
+        status: "pending",
+        emailVerified: true,
+        createdAt: serverTimestamp()
+      };
 
-      throw new Error(
-        "Your student profile is missing. Please contact the administrator."
+      await setDoc(profileRef, newProfile);
+
+      showMessage(
+        "Your student profile has been created. Your account is awaiting administrator approval.",
+        "success"
       );
 
+      setTimeout(() => {
+        window.location.replace("pending.html");
+      }, 1200);
+
+      return;
     }
 
+
     const profile = profileSnapshot.data();
+
+
+    // Only student accounts can use this login page.
 
     if (profile.role !== "student") {
 
       await signOut(auth);
 
-      throw new Error(
-        "This login page is for student accounts only."
+      showMessage(
+        "This account is not registered as a student account.",
+        "error"
       );
 
+      setLoading(false);
+
+      return;
     }
+
+
+    // Reject suspended or rejected accounts.
 
     if (
       profile.status === "rejected" ||
@@ -116,54 +241,76 @@ form.addEventListener("submit", async event => {
 
       await signOut(auth);
 
-      throw new Error(
-        "Your account is currently restricted. Please contact the administrator."
+      showMessage(
+        "Your account is currently restricted. Please contact the administrator.",
+        "error"
       );
 
+      setLoading(false);
+
+      return;
     }
+
+
+    // Check administrator approval.
 
     if (
       profile.approved !== true ||
       profile.status !== "approved"
     ) {
 
-      showAuthMessage(
-        message,
-        "Your email is verified, but your account is awaiting administrator approval.",
+      showMessage(
+        "Your email is verified. Your student account is awaiting administrator approval.",
         "info"
       );
 
       setTimeout(() => {
-        window.location.href = "pending.html";
+        window.location.replace("pending.html");
       }, 1200);
 
       return;
     }
 
 
-    showAuthMessage(
-      message,
-      `Welcome back, ${profile.fullName || user.displayName || "Student"}!`,
+    // Successful login.
+
+    const studentName =
+      profile.fullName ||
+      user.displayName ||
+      "Student";
+
+    showMessage(
+      `Welcome back, ${studentName}! Opening your dashboard...`,
       "success"
     );
 
     setTimeout(() => {
-      window.location.href = "student/dashboard.html";
-    }, 700);
+      window.location.replace("student/dashboard.html");
+    }, 900);
 
 
   } catch (error) {
 
-    console.error("Student login error:", error);
+    console.error("ALWAYS TUTOR LOGIN ERROR:", error);
 
-    showAuthMessage(
-      message,
-      getFriendlyAuthError(error),
+    showMessage(
+      getErrorMessage(error),
       "error"
     );
 
-    setButtonLoading(button, false, "Log in");
+    setLoading(false);
 
   }
 
 });
+
+
+// Footer year.
+
+document.getElementById("loginYear").textContent =
+  new Date().getFullYear();
+
+
+// Confirm that the login interface has initialized.
+
+console.log("Always Tutor student login initialized successfully.");
