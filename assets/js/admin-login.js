@@ -75,7 +75,7 @@ form?.addEventListener("submit", async (event) => {
 
         showMessage("Administrator verified. Opening dashboard...", "success");
 
-        window.location.replace("admin-dashboard.html");
+        window.location.replace("admin/dashboard.html");
 
     } catch (error) {
         console.error("Administrator login error:", error);
