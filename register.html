@@ -2,61 +2,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration | Always Tutor</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#071A35">
+
+  <title>Create Account | Always Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+
+  <script type="module" src="assets/js/register.js"></script>
 </head>
-<body>
 
-<header>
-    <div class="bar">
-        <a class="brand" href="index.html">Always Tutor</a>
-        <a href="login.html">Login</a>
+<body class="auth-page">
+
+<div class="auth-layout">
+
+  <aside class="auth-side">
+
+    <a href="index.html" class="auth-brand">
+      Always<span>Tutor</span>
+    </a>
+
+    <div class="auth-side-content">
+
+      <h1>Your journey to academic excellence starts here.</h1>
+
+      <p>
+        Create your account and discover an organised,
+        intelligent and supportive learning environment.
+      </p>
+
     </div>
-</header>
 
-<main>
-    <section class="panel narrow">
-        <h1>Create Student Account</h1>
+    <div class="auth-side-footer">
+      Learn. Grow. Excel. — Always Tutor
+    </div>
 
-        <p class="muted">
-            Register to access examinations after email verification
-            and administrator approval.
-        </p>
+  </aside>
 
-        <form id="registerForm">
+  <main class="auth-main">
 
-            <label for="fullName">Full Name</label>
-            <input id="fullName" type="text"
-                maxlength="100" required>
+    <div class="auth-card">
 
-            <label for="email">Email Address</label>
-            <input id="email" type="email" required>
+      <a href="index.html" class="auth-back">
+        ← Back to homepage
+      </a>
 
-            <label for="phone">Phone Number</label>
-            <input id="phone" type="tel"
-                maxlength="25" required>
+      <h2>Create your account</h2>
 
-            <label for="password">Password</label>
-            <input id="password" type="password"
-                minlength="8" required>
+      <p class="auth-subtitle">
+        Enter your details to join the Always Tutor learning community.
+      </p>
 
-            <label for="confirmPassword">Confirm Password</label>
-            <input id="confirmPassword" type="password"
-                minlength="8" required>
+      <div id="registerMessage" class="auth-message" role="alert" aria-live="polite"></div>
 
-            <p id="registerMessage"
-                class="notice hidden"
-                role="status"
-                aria-live="polite"></p>
+      <form id="registerForm">
 
-            <button type="submit">Create Account</button>
-        </form>
-    </section>
-</main>
+        <div class="auth-field">
+          <label for="fullName">Full name</label>
+          <input
+            class="auth-input"
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            minlength="2"
+            maxlength="100"
+            required
+          >
+        </div>
 
-<script type="module" src="assets/js/register.js"></script>
+        <div class="auth-field">
+          <label for="email">Email address</label>
+          <input
+            class="auth-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="auth-field">
+          <label for="password">Password</label>
+          <input
+            class="auth-input"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="At least 8 characters"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+        </div>
+
+        <div class="auth-field">
+          <label for="confirmPassword">Confirm password</label>
+          <input
+            class="auth-input"
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Enter your password again"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+        </div>
+
+        <label class="auth-check">
+          <input type="checkbox" id="acceptTerms" required>
+
+          <span>
+            I agree to the platform's terms and conditions
+            and understand that my account may require
+            administrator approval.
+          </span>
+        </label>
+
+        <button
+          class="auth-button"
+          id="registerButton"
+          type="submit"
+        >
+          Create account
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+        Already have an account?
+        <a href="login.html" class="auth-link">Log in</a>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
 
 </body>
 </html>
