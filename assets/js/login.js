@@ -87,15 +87,29 @@ form.addEventListener("submit", async event => {
     const profileSnapshot =
       await getDoc(doc(db, "users", user.uid));
 
-    if (!profileSnapshot.exists()) {
+    
+if (!profileSnapshot.exists()) {
+  const legacyProfile = {
+    uid: user.uid,
+    fullName: user.displayName || email.split("@")[0],
+    email: user.email,
+    phone: "",
+    role: "student",
+    approved: false,
+    status: "pending",
+    emailVerified: true,
+    createdAt: serverTimestamp()
+  };
 
-      await signOut(auth);
+  await setDoc(
+    doc(db, "users", user.uid),
+    legacyProfile
+  );
 
-      throw new Error(
-        "Your student profile is missing. Please contact the administrator."
-      );
+  window.location.replace("pending.html");
+  return;
+}
 
-    }
 
     const profile = profileSnapshot.data();
 
