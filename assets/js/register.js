@@ -1,11 +1,17 @@
 
-import { auth } from "./firebase-config.js";
+import { auth, db } from "./firebase.js";
 
 import {
   createUserWithEmailAndPassword,
   updateProfile,
   sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
   initializeAuthPersistence,
@@ -31,7 +37,7 @@ form.addEventListener("submit", async event => {
     document.getElementById("fullName").value.trim();
 
   const email =
-    document.getElementById("email").value.trim();
+    document.getElementById("email").value.trim().toLowerCase();
 
   const password =
     document.getElementById("password").value;
@@ -39,16 +45,15 @@ form.addEventListener("submit", async event => {
   const confirmPassword =
     document.getElementById("confirmPassword").value;
 
-  const acceptTerms =
+  const phone =
+    document.getElementById("phone")?.value.trim() || "";
+
+  const accepted =
     document.getElementById("acceptTerms").checked;
 
 
   if (fullName.length < 2) {
-    showAuthMessage(
-      message,
-      "Please enter your full name.",
-      "error"
-    );
+    showAuthMessage(message, "Enter your full name.", "error");
     return;
   }
 
@@ -70,10 +75,10 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  if (!acceptTerms) {
+  if (!accepted) {
     showAuthMessage(
       message,
-      "Please accept the terms before continuing.",
+      "Please accept the terms and conditions.",
       "error"
     );
     return;
@@ -81,7 +86,6 @@ form.addEventListener("submit", async event => {
 
 
   setButtonLoading(button, true, "Create account");
-
 
   try {
 
@@ -100,18 +104,40 @@ form.addEventListener("submit", async event => {
       displayName: fullName
     });
 
+
+    // Create the official student profile.
+
+    await setDoc(
+      doc(db, "users", user.uid),
+      {
+        uid: user.uid,
+        fullName,
+        email: user.email,
+        phone,
+
+        role: "student",
+
+        approved: false,
+        status: "pending",
+
+        emailVerified: false,
+
+        createdAt: serverTimestamp()
+      }
+    );
+
+
+    // Send verification email.
+
     await sendEmailVerification(user);
 
     showAuthMessage(
       message,
-      "Your account has been created. A verification email has been sent. Please check your inbox and spam folder.",
+      "Account created successfully. Check your email to verify your account.",
       "success"
     );
 
     form.reset();
-
-    // Keep the Firebase session active so that the
-    // verification page can access the signed-in user.
 
     setTimeout(() => {
       window.location.href = "verify-email.html";
@@ -124,7 +150,9 @@ form.addEventListener("submit", async event => {
 
     showAuthMessage(
       message,
-      getFriendlyAuthError(error),
+      error.code === "permission-denied"
+        ? "Your account was created, but the student profile could not be saved. Please contact the administrator before registering again."
+        : getFriendlyAuthError(error),
       "error"
     );
 
