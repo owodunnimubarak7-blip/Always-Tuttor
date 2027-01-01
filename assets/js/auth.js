@@ -1,108 +1,116 @@
-
-import { auth, db } from "./firebase.js";
-
+import { auth, db, authReady } from "./firebase.js";
 import {
-    onAuthStateChanged,
-    reload,
-    signOut
+  onAuthStateChanged,
+  reload,
+  signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
 import {
-    doc,
-    getDoc
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// ======================================
-// ALWAYS TUTOR STUDENT ACCESS PROTECTION
-// ======================================
-
-let checkingAccess = false;
-
-function redirectTo(page) {
-    window.location.replace(page);
+function waitForCurrentUser() {
+  if (auth.currentUser) return Promise.resolve(auth.currentUser);
+  return new Promise((resolve, reject) => {
+    let unsubscribe = () => {};
+    const timeout = setTimeout(() => {
+      unsubscribe();
+      reject(new Error("Authentication timed out. Please refresh and sign in again."));
+    }, 15000);
+    unsubscribe = onAuthStateChanged(auth, user => {
+      clearTimeout(timeout);
+      unsubscribe();
+      resolve(user);
+    }, error => {
+      clearTimeout(timeout);
+      unsubscribe();
+      reject(error);
+    });
+  });
 }
 
-async function checkStudentAccess(user) {
+export async function getUserProfile() {
+  await authReady;
+  const user = await waitForCurrentUser();
+  if (!user) {
+    window.location.replace("../login.html");
+    throw new Error("Please sign in to continue.");
+  }
 
+  await reload(user);
+  await user.getIdToken(true);
+
+  if (!user.emailVerified) {
+    await signOut(auth);
+    window.location.replace("../pending.html");
+    throw new Error("Please verify your email address before continuing.");
+  }
+
+  const snapshot = await getDoc(doc(db, "users", user.uid));
+  if (!snapshot.exists()) {
+    await signOut(auth);
+    window.location.replace("../login.html");
+    throw new Error("Your student profile could not be found.");
+  }
+
+  const profile = snapshot.data() || {};
+  if (profile.role !== "student") {
+    await signOut(auth);
+    window.location.replace("../login.html");
+    throw new Error("This area is for student accounts only.");
+  }
+
+  if (profile.status === "suspended" || profile.status === "rejected") {
+    await signOut(auth);
+    window.location.replace("../pending.html");
+    throw new Error("Your account is currently " + profile.status + ". Contact the administrator.");
+  }
+
+  if (profile.approved !== true || profile.status !== "approved") {
+    await signOut(auth);
+    window.location.replace("../pending.html");
+    throw new Error("Your account is awaiting administrator approval.");
+  }
+
+  return { user, profile };
+}
+
+export async function logout() {
+  await authReady;
+  await signOut(auth);
+  window.location.replace("../login.html");
+}
+
+export function formatDate(value) {
+  if (!value) return "Not available";
+  const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
+}
+
+export function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[character]);
+}
+
+// Keep protected student pages hidden until their Firebase session is checked.
+let accessCheckRunning = false;
+if (document.body) document.body.style.visibility = "hidden";
+
+await authReady;
+onAuthStateChanged(auth, async user => {
+  if (accessCheckRunning) return;
+  accessCheckRunning = true;
+  try {
     if (!user) {
-        redirectTo("../login.html");
-        return;
+      window.location.replace("../login.html");
+      return;
     }
-
-    try {
-
-        // Refresh Firebase user information.
-        await reload(user);
-
-        // Email verification is compulsory.
-        if (!user.emailVerified) {
-            await signOut(auth);
-            redirectTo("../pending.html");
-            return;
-        }
-
-        // Retrieve student account.
-        const studentRef = doc(db, "users", user.uid);
-
-        const snapshot = await getDoc(studentRef);
-
-        if (!snapshot.exists()) {
-            await signOut(auth);
-            redirectTo("../login.html");
-            return;
-        }
-
-        const student = snapshot.data();
-
-        // Only approved student accounts can continue.
-        if (
-            student.role !== "student" ||
-            student.approved !== true ||
-            student.status !== "approved"
-        ) {
-
-            await signOut(auth);
-
-            redirectTo("../pending.html");
-            return;
-        }
-
-        // Student access granted.
-        document.body.style.visibility = "visible";
-
-        console.log(
-            "Always Tutor: Student access verified."
-        );
-
-    } catch (error) {
-
-        console.error(
-            "Student access verification failed:",
-            error
-        );
-
-        await signOut(auth);
-
-        redirectTo("../login.html");
-    }
-}
-
-// Hide protected content while checking access.
-if (document.body) {
-    document.body.style.visibility = "hidden";
-}
-
-// Monitor Firebase authentication.
-onAuthStateChanged(auth, async (user) => {
-
-    if (checkingAccess) return;
-
-    checkingAccess = true;
-
-    try {
-        await checkStudentAccess(user);
-    } finally {
-        checkingAccess = false;
-    }
-
+    await getUserProfile();
+    if (document.body) document.body.style.visibility = "visible";
+  } catch (error) {
+    console.error("Always Tutor student access check:", error);
+  } finally {
+    accessCheckRunning = false;
+  }
 });
