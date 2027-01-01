@@ -1,22 +1,30 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // =========================================
+    // AUTHENTICATION
+    // =========================================
+
     function signedIn() {
       return request.auth != null;
     }
+
+    function verifiedEmail() {
+      return signedIn()
+        && request.auth.token.email_verified == true;
+    }
+
+    // =========================================
+    // ADMINISTRATOR SECURITY
+    // =========================================
 
     function adminPath() {
       return /databases/$(database)/documents/admins/$(request.auth.uid);
     }
 
-    function userPath() {
-      return /databases/$(database)/documents/users/$(request.auth.uid);
-    }
-
-    // Administrator access is granted only by a pre-provisioned
-    // admins/{uid} record. Client writes to this collection are denied.
     function isAdmin() {
       return signedIn()
         && exists(adminPath())
@@ -24,30 +32,60 @@ service cloud.firestore {
         && get(adminPath()).data.active == true
         && get(adminPath()).data.email is string
         && request.auth.token.email is string
-        && get(adminPath()).data.email.lower() == request.auth.token.email.lower();
+        && get(adminPath()).data.email.lower()
+          == request.auth.token.email.lower();
+    }
+
+    // =========================================
+    // STUDENT SECURITY
+    // =========================================
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
     }
 
     function isApprovedStudent() {
-      return signedIn()
-        && request.auth.token.email_verified == true
+      return verifiedEmail()
         && exists(userPath())
         && get(userPath()).data.role == "student"
         && get(userPath()).data.approved == true
-        && get(userPath()).data.status == "approved";
+        && get(userPath()).data.status == "approved"
+        && get(userPath()).data.emailVerified == true;
     }
 
+    // =========================================
+    // ADMINISTRATOR RECORDS
+    // =========================================
+
     match /admins/{adminId} {
+
       allow get: if signedIn()
         && request.auth.uid == adminId;
+
+      // Administrator records can only be
+      // provisioned by the project owner.
 
       allow list, create, update, delete: if false;
     }
 
+    // =========================================
+    // STUDENT PROFILES
+    // =========================================
+
     match /users/{userId} {
+
+      // Students can access their own profiles.
+      // Administrators can access student profiles.
+
       allow get: if isAdmin()
-        || (signedIn() && request.auth.uid == userId);
+        || (
+          signedIn()
+          && request.auth.uid == userId
+        );
 
       allow list: if isAdmin();
+
+      // Student registration.
 
       allow create: if signedIn()
         && request.auth.uid == userId
@@ -55,27 +93,59 @@ service cloud.firestore {
         && request.resource.data.role == "student"
         && request.resource.data.approved == false
         && request.resource.data.status == "pending"
+        && request.resource.data.emailVerified == false
         && request.resource.data.email is string
         && request.auth.token.email is string
-        && request.resource.data.email.lower() == request.auth.token.email.lower();
+        && request.resource.data.email.lower()
+          == request.auth.token.email.lower()
+        && request.resource.data.keys().hasOnly([
+          "uid",
+          "fullName",
+          "email",
+          "phone",
+          "role",
+          "approved",
+          "status",
+          "emailVerified",
+          "createdAt"
+        ]);
+
+      // Student email verification.
+      // Students cannot change other profile fields.
 
       allow update: if (
+
         signedIn()
         && request.auth.uid == userId
-        && request.auth.token.email_verified == true
+        && verifiedEmail()
+        && resource.data.role == "student"
         && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly(["emailVerified"])
+          .affectedKeys()
+          .hasOnly(["emailVerified"])
         && request.resource.data.emailVerified == true
+
       ) || (
+
+        // Administrator student management.
+
         isAdmin()
         && resource.data.role == "student"
         && request.resource.data.role == resource.data.role
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly([
-            "approved", "status", "approvedAt", "approvedBy",
-            "rejectedAt", "rejectedBy", "suspendedAt", "suspendedBy"
+          .affectedKeys()
+          .hasOnly([
+            "approved",
+            "status",
+            "approvedAt",
+            "approvedBy",
+            "rejectedAt",
+            "rejectedBy",
+            "suspendedAt",
+            "suspendedBy",
+            "reactivatedAt",
+            "reactivatedBy"
           ])
         && (
           (
@@ -83,8 +153,10 @@ service cloud.firestore {
             && request.resource.data.approved == true
             && resource.data.emailVerified == true
           )
-          || (
-            request.resource.data.status in ["pending", "rejected", "suspended"]
+          ||
+          (
+            request.resource.data.status
+              in ["rejected", "suspended"]
             && request.resource.data.approved == false
           )
         )
@@ -93,17 +165,32 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Approved, email-verified students can read active subjects only.
-    // Administrators can read and manage all subjects.
+    // =========================================
+    // SUBJECTS
+    // =========================================
+
     match /subjects/{subjectId} {
+
       allow get, list: if isAdmin()
-        || (isApprovedStudent() && resource.data.active == true);
+        || (
+          isApprovedStudent()
+          && resource.data.active == true
+        );
+
       allow create, update, delete: if isAdmin();
     }
+
+    // =========================================
+    // SYSTEM DOCUMENTS
+    // =========================================
 
     match /system/{document=**} {
       allow read, write: if false;
     }
+
+    // =========================================
+    // DEFAULT DENY
+    // =========================================
 
     match /{document=**} {
       allow read, write: if false;
