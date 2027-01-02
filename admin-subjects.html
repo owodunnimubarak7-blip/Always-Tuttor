@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a35">
+<title>Subject Management | Always Tutor</title>
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#f3f7fb}
+.admin-wrap{width:min(1150px,94%);margin:35px auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.topline a{color:#059669;font-weight:700}
+.hero{background:linear-gradient(120deg,#071a35,#14516a);color:white;padding:28px;border-radius:17px;margin-bottom:24px}
+.hero h1{font-size:clamp(24px,4vw,34px);margin:8px 0}
+.hero p{color:#d0e2ed}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#6ee7b7;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:24px}
+.stat,.panel{background:white;border:1px solid #e5edf4;border-radius:15px;padding:20px}
+.stat span{color:#718096;font-size:13px}
+.stat strong{display:block;font-size:29px;color:#071a35;margin-top:8px}
+.panel{margin-bottom:22px}
+.panel h2{font-size:19px;margin:0 0 6px;color:#071a35}
+.muted{color:#718096;font-size:13px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:20px 0}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce5ed;border-radius:9px;font:inherit;background:white}
+.toolbar input{max-width:350px}
+.toolbar select{width:auto;min-width:145px}
+button{cursor:pointer}
+.primary{background:#10b981;color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:700}
+.secondary{background:#e8f7f1;color:#087f5b;border:0;padding:9px 12px;border-radius:8px;font-weight:700}
+.danger{background:#fee2e2;color:#991b1b;border:0;padding:9px 12px;border-radius:8px;font-weight:700}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:14px 11px;border-bottom:1px solid #edf1f5;font-size:13px}
+th{color:#718096;background:#f8fafc}
+.status{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.active{background:#dcfce7;color:#166534}
+.inactive{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}
+.field.full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#071a3580;display:none;align-items:center;justify-content:center;padding:16px;z-index:2000}
+.modal.show{display:flex}
+.modal-box{background:white;width:min(570px,100%);max-height:90vh;overflow:auto;padding:24px;border-radius:17px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{background:#edf2f7;border:0;border-radius:8px;padding:8px 12px}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.notice{padding:12px 15px;border-radius:9px;margin-bottom:16px;font-size:13px}
+.success{background:#dcfce7;color:#166534}
+.error{background:#fee2e2;color:#991b1b}
+.empty{text-align:center;padding:35px;color:#718096}
+@media(max-width:650px){
+.stats{grid-template-columns:1fr 1fr}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.stat{padding:15px}
+.stat strong{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+<div class="container navbar">
+<a class="brand" href="admin-dashboard.html">
+<span class="brand-icon">A</span>
+Always Tutor <span class="brand-accent">Admin</span>
+</a>
+<div class="nav-actions">
+<a class="btn btn-outline" href="admin-dashboard.html">Dashboard</a>
+<button class="btn btn-primary" id="logoutButton">Log out</button>
+</div>
+</div>
+</header>
+
+<main class="admin-wrap">
+
+<div class="topline">
+<div>
+<a href="admin-dashboard.html">← Back to dashboard</a>
+</div>
+<button class="primary" id="refreshButton">↻ Refresh data</button>
+</div>
+
+<section class="hero">
+<div class="eyebrow">ACADEMIC ADMINISTRATION</div>
+<h1>Subject Management</h1>
+<p>Create, organise and manage the subjects available on Always Tutor.</p>
+</section>
+
+<div id="message" hidden></div>
+
+<section class="stats">
+<div class="stat">
+<span>Total subjects</span>
+<strong id="totalCount">0</strong>
+</div>
+<div class="stat">
+<span>Active subjects</span>
+<strong id="activeCount">0</strong>
+</div>
+<div class="stat">
+<span>Inactive subjects</span>
+<strong id="inactiveCount">0</strong>
+</div>
+</section>
+
+<section class="panel">
+<h2>Academic subjects</h2>
+<p class="muted">Manage the subjects offered on the learning platform.</p>
+
+<div class="toolbar">
+<input type="search" id="searchInput" placeholder="Search subject name or code...">
+<select id="filterSelect">
+<option value="all">All subjects</option>
+<option value="active">Active</option>
+<option value="inactive">Inactive</option>
+</select>
+<button class="primary" id="addButton">+ Add subject</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Subject code</th>
+<th>Category</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="subjectsTable">
+<tr><td colspan="5" class="empty">Loading subjects...</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="muted" id="recordCount"></p>
+</section>
+
+</main>
+
+<div class="modal" id="subjectModal">
+<div class="modal-box">
+<div class="modal-head">
+<h2 id="modalTitle">Add subject</h2>
+<button class="close" id="closeModal" type="button">✕</button>
+</div>
+
+<form id="subjectForm">
+<input type="hidden" id="subjectId">
+
+<div class="form-grid">
+<div class="field full">
+<label for="subjectName">Subject name *</label>
+<input id="subjectName" maxlength="80" required placeholder="e.g. Government">
+</div>
+
+<div class="field">
+<label for="subjectCode">Subject code *</label>
+<input id="subjectCode" maxlength="20" required placeholder="e.g. GOV">
+</div>
+
+<div class="field">
+<label for="subjectCategory">Category *</label>
+<select id="subjectCategory" required>
+<option value="">Select category</option>
+<option value="Science">Science</option>
+<option value="Arts">Arts</option>
+<option value="Commercial">Commercial</option>
+<option value="General">General</option>
+</select>
+</div>
+
+<div class="field full">
+<label for="subjectDescription">Description</label>
+<textarea id="subjectDescription" rows="3" maxlength="500" placeholder="Brief subject description"></textarea>
+</div>
+
+<div class="field full">
+<label>
+<input type="checkbox" id="subjectActive" checked style="width:auto">
+ Make this subject available to approved students
+</label>
+</div>
+</div>
+
+<div class="form-actions">
+<button class="primary" id="saveButton" type="submit">Save subject</button>
+<button class="close" id="cancelButton" type="button">Cancel</button>
+</div>
+</form>
+</div>
+</div>
+
+<footer class="muted" style="text-align:center;padding:25px">
+© <span id="year"></span> Always Tutor Administration
+</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+<script type="module" src="assets/js/admin-subjects.js"></script>
+
+</body>
+</html>
