@@ -2,144 +2,156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071A35">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a35">
 
-  <title>Administrator Login | Always Tutor</title>
+<title>Administrator Login | Always Tutor</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="./assets/css/admin.css">
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+.login-status {
+  display:block;
+  padding:12px;
+  margin:15px 0;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.6;
+  background:#eff6ff;
+  color:#1e40af;
+}
+.login-status.error {
+  background:#fef2f2;
+  color:#991b1b;
+}
+.login-status.success {
+  background:#ecfdf5;
+  color:#065f46;
+}
+.admin-submit:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+</style>
 
-  <link rel="stylesheet" href="assets/css/admin.css">
-
-  <script type="module" src="assets/js/admin-login.js"></script>
 </head>
 
 <body>
 
 <main class="admin-login-layout">
 
-  <aside class="admin-login-brand">
+<section class="admin-login-brand">
 
-    <a href="index.html" class="admin-brand">
-      <span class="admin-brand-icon">A</span>
-      ALWAYS <span>TUTOR</span>
-    </a>
+<a href="./index.html" class="admin-brand">
+<span class="admin-brand-icon">A</span>
+ALWAYS <span>TUTOR</span>
+</a>
 
-    <div>
-      <span class="admin-eyebrow">ADMINISTRATION CENTRE</span>
+<div>
+<span class="admin-eyebrow">ADMINISTRATION CENTRE</span>
+<h1>Lead the learning experience.</h1>
+<p>
+Manage students, examinations, learning resources
+and academic performance from one secure location.
+</p>
+</div>
 
-      <h1>Lead the learning experience.</h1>
+<p class="admin-footer">© 2027 Always Tutor.</p>
 
-      <p>
-        Access your secure administration environment
-        to manage students, examinations, learning resources
-        and academic performance.
-      </p>
-    </div>
-
-    <p class="admin-footer" style="color:#9fb0c4">
-      © <span id="year"></span> Always Tutor.
-    </p>
-
-  </aside>
+</section>
 
 
-  <section class="admin-login-form-side">
+<section class="admin-login-form-side">
 
-    <div class="admin-login-card">
+<div class="admin-login-card">
 
-      <a href="index.html" class="back-link"
-         style="color:#78869a;font-size:12px">
-        ← Back to website
-      </a>
+<a href="./index.html" class="back-link">← Back to website</a>
 
-      <div class="admin-icon">
-        <span>♢</span>
-      </div>
+<div class="admin-icon">♢</div>
 
-      <h2>Administrator sign in</h2>
+<h2>Administrator sign in</h2>
 
-      <p style="color:#78869a;font-size:12px;line-height:1.7">
-        Sign in with your authorised administrator credentials.
-      </p>
+<p>Sign in using your authorised administrator account.</p>
 
-      <div
-        id="adminLoginMessage"
-        class="admin-message"
-        role="alert"
-        aria-live="polite">
-      </div>
+<div id="adminLoginMessage" class="login-status" role="status">
+Loading secure login system...
+</div>
 
-      <form id="adminLoginForm" novalidate>
+<form id="adminLoginForm">
 
-        <label for="email">Administrator email</label>
+<label for="email">Administrator email</label>
 
-        <input
-          type="email"
-          id="email"
-          name="email"
-          placeholder="Enter administrator email"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          required
-        >
+<input
+type="email"
+id="email"
+autocomplete="username"
+placeholder="Enter administrator email"
+required
+>
 
-        <label for="password">Password</label>
+<label for="password">Password</label>
 
-        <div class="admin-password-wrap">
+<div class="admin-password-wrap">
 
-          <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          >
+<input
+type="password"
+id="password"
+autocomplete="current-password"
+placeholder="Enter password"
+required
+>
 
-          <button type="button" id="togglePassword">
-            Show
-          </button>
+<button type="button" id="togglePassword">Show</button>
 
-        </div>
+</div>
 
-        <button
-          type="submit"
-          id="adminLoginButton"
-          class="admin-button admin-submit">
-          Secure administrator login
-        </button>
+<button
+type="submit"
+id="adminLoginButton"
+class="admin-button admin-submit"
+disabled
+>
+Loading login system...
+</button>
 
-      </form>
+</form>
 
-      <p class="admin-footer" style="margin-top:25px">
-        Restricted access. Authorised administrators only.
-      </p>
+<p class="admin-footer">
+Restricted access. Authorised administrators only.
+</p>
 
-    </div>
+</div>
 
-  </section>
+</section>
 
 </main>
 
+
 <script>
-document.getElementById("year").textContent =
-  new Date().getFullYear();
+const message = document.getElementById("adminLoginMessage");
+const button = document.getElementById("adminLoginButton");
 
-const password = document.getElementById("password");
-const toggle = document.getElementById("togglePassword");
-
-toggle.addEventListener("click", () => {
-  const show = password.type === "password";
-  password.type = show ? "text" : "password";
-  toggle.textContent = show ? "Hide" : "Show";
+document.getElementById("togglePassword").addEventListener("click", () => {
+  const input = document.getElementById("password");
+  input.type = input.type === "password" ? "text" : "password";
+  document.getElementById("togglePassword").textContent =
+    input.type === "password" ? "Show" : "Hide";
 });
+
+// Detect a module that never successfully loads.
+setTimeout(() => {
+  if (window.__alwaysTutorAdminReady !== true) {
+    message.textContent =
+      "Login system failed to load. Check your internet connection and verify the JavaScript file path.";
+    message.className = "login-status error";
+    button.disabled = true;
+    button.textContent = "Login system unavailable";
+  }
+}, 10000);
 </script>
+
+<script type="module" src="./assets/js/admin-login.js?v=20270102-3"></script>
 
 </body>
 </html>
