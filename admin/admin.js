@@ -7,7 +7,8 @@ import {
 
 import {
   onAuthStateChanged,
-  signOut
+  signOut,
+  reload
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -16,88 +17,108 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
-export async function requireAdmin() {
+let adminVerificationPromise = null;
 
-  await authReady;
 
-  let user = auth.currentUser;
+function waitForUser() {
+  return new Promise((resolve, reject) => {
+    let unsubscribe = () => {};
 
-  if (!user) {
+    const timeout = setTimeout(() => {
+      unsubscribe();
+      reject(new Error("Authentication timed out."));
+    }, 15000);
 
-    user = await new Promise((resolve, reject) => {
-
-      let unsubscribe = () => {};
-
-      const timeout = setTimeout(() => {
+    unsubscribe = onAuthStateChanged(
+      auth,
+      user => {
+        clearTimeout(timeout);
         unsubscribe();
-        reject(new Error("Login timed out. Please sign in again."));
-      }, 15000);
+        resolve(user);
+      },
+      error => {
+        clearTimeout(timeout);
+        unsubscribe();
+        reject(error);
+      }
+    );
+  });
+}
 
-      unsubscribe = onAuthStateChanged(
-        auth,
-        currentUser => {
-          clearTimeout(timeout);
-          unsubscribe();
-          resolve(currentUser);
-        },
-        error => {
-          clearTimeout(timeout);
-          unsubscribe();
-          reject(error);
-        }
-      );
 
-    });
-
+export async function requireAdmin() {
+  if (adminVerificationPromise) {
+    return adminVerificationPromise;
   }
 
-  if (!user) {
-    location.replace("../admin-login.html");
-    throw new Error("Administrator login required.");
+  adminVerificationPromise = (async () => {
+    await authReady;
+
+    let user = auth.currentUser;
+
+    if (!user) {
+      user = await waitForUser();
+    }
+
+    if (!user) {
+      location.replace("../admin-login.html");
+      throw new Error("Administrator login required.");
+    }
+
+    await reload(user);
+
+    user = auth.currentUser;
+
+    if (!user || !user.emailVerified) {
+      await signOut(auth);
+      location.replace("../admin-login.html");
+      throw new Error("Administrator email verification required.");
+    }
+
+    await user.getIdToken(true);
+
+    const reference = doc(db, "admins", user.uid);
+    const snapshot = await getDoc(reference);
+
+    if (!snapshot.exists()) {
+      await signOut(auth);
+      location.replace("../admin-login.html");
+      throw new Error("Administrator record not found.");
+    }
+
+    const admin = snapshot.data();
+
+    const accountEmail = String(user.email || "")
+      .trim()
+      .toLowerCase();
+
+    const registeredEmail = String(admin.email || "")
+      .trim()
+      .toLowerCase();
+
+    if (
+      admin.role !== "admin" ||
+      admin.active !== true ||
+      !accountEmail ||
+      accountEmail !== registeredEmail
+    ) {
+      await signOut(auth);
+      location.replace("../admin-login.html");
+      throw new Error("Administrator access denied.");
+    }
+
+    return {
+      user,
+      admin
+    };
+  })();
+
+  try {
+    return await adminVerificationPromise;
+  } catch (error) {
+    adminVerificationPromise = null;
+    throw error;
   }
-
-  await user.reload();
-
-  user = auth.currentUser;
-
-  if (!user || !user.emailVerified) {
-    await signOut(auth);
-    location.replace("../admin-login.html");
-    throw new Error("Verify your administrator email first.");
-  }
-
-  const snapshot = await getDoc(
-    doc(db, "admins", user.uid)
-  );
-
-  if (!snapshot.exists()) {
-    await signOut(auth);
-    location.replace("../admin-login.html");
-    throw new Error("Administrator record not found.");
-  }
-
-  const admin = snapshot.data();
-
-  const email = String(user.email || "")
-    .trim()
-    .toLowerCase();
-
-  const recordEmail = String(admin.email || "")
-    .trim()
-    .toLowerCase();
-
-  if (
-    admin.role !== "admin" ||
-    admin.active !== true ||
-    !email ||
-    email !== recordEmail
-  ) {
-    await signOut(auth);
-    location.replace("../admin-login.html");
-    throw new Error("Administrator access denied.");
-  }
-
-  return user;
 }
 
 
@@ -130,16 +151,17 @@ export function escapeHTML(value) {
 
 
 export function formatDate(value) {
-
   if (!value) return "Not available";
 
   const date = typeof value.toDate === "function"
     ? value.toDate()
     : new Date(value);
 
-  return Number.isNaN(date.getTime())
-    ? "Not available"
-    : date.toLocaleString();
+  if (Number.isNaN(date.getTime())) {
+    return "Not available";
+  }
+
+  return date.toLocaleString("en-GB");
 }
 
 
