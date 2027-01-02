@@ -1,5 +1,9 @@
 
-import { auth, db, authReady } from "./firebase-config.js";
+import {
+  auth,
+  db,
+  authReady
+} from "../../firebase-config.js";
 
 import {
   signInWithEmailAndPassword,
@@ -27,6 +31,11 @@ function showMessage(text, type = "error") {
   message.className = `admin-message show ${type}`;
 }
 
+if (!form || !emailInput || !passwordInput || !button || !message) {
+  console.error("Administrator login: Required HTML elements missing.");
+  throw new Error("Administrator login page is incorrectly configured.");
+}
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -36,13 +45,13 @@ form.addEventListener("submit", async event => {
   const password = passwordInput.value;
 
   if (!email || !password) {
-    showMessage("Enter your administrator email and password.");
+    showMessage("Please enter your email and password.");
     return;
   }
 
   busy = true;
   button.disabled = true;
-  button.textContent = "Verifying administrator...";
+  button.textContent = "Authenticating...";
 
   let authenticated = false;
 
@@ -61,77 +70,72 @@ form.addEventListener("submit", async event => {
 
     const user = auth.currentUser;
 
-    if (!user || !user.emailVerified) {
+    if (!user) {
+      throw new Error("Authentication session unavailable.");
+    }
+
+    if (!user.emailVerified) {
       throw new Error(
-        "Please verify your administrator email before continuing."
+        "Your administrator email is not verified. Verify it before logging in."
       );
     }
 
-    const snapshot = await getDoc(
-      doc(db, "admins", user.uid)
-    );
+    const adminRef = doc(db, "admins", user.uid);
+    const adminSnapshot = await getDoc(adminRef);
 
-    if (!snapshot.exists()) {
+    if (!adminSnapshot.exists()) {
       throw new Error(
-        "This account has not been registered as an administrator."
+        "Administrator record not found. Contact the system owner."
       );
     }
 
-    const admin = snapshot.data();
-
-    const registeredEmail = String(admin.email || "")
-      .trim()
-      .toLowerCase();
+    const admin = adminSnapshot.data();
 
     if (
       admin.role !== "admin" ||
       admin.active !== true ||
-      registeredEmail !== String(user.email || "").toLowerCase()
+      String(admin.email || "").trim().toLowerCase() !==
+      String(user.email || "").trim().toLowerCase()
     ) {
-      throw new Error("Administrator access denied.");
+      throw new Error("Your administrator account is inactive or invalid.");
     }
 
-    showMessage("Login successful. Opening dashboard...", "success");
+    showMessage("Authentication successful. Opening dashboard...", "success");
 
     location.replace("admin/dashboard.html");
 
   } catch (error) {
-    console.error("Admin login:", error);
+
+    console.error("ADMIN LOGIN ERROR:", error);
 
     if (authenticated && auth.currentUser) {
       try {
         await signOut(auth);
       } catch (logoutError) {
-        console.error(logoutError);
+        console.error("Logout error:", logoutError);
       }
     }
 
     const errors = {
-      "auth/invalid-credential":
-        "Incorrect email or password.",
-
-      "auth/invalid-email":
-        "Enter a valid email address.",
-
-      "auth/too-many-requests":
-        "Too many attempts. Please wait and try again.",
-
-      "auth/network-request-failed":
-        "Network error. Check your internet connection.",
-
-      "auth/unauthorized-domain":
-        "This domain is not authorised in Firebase."
+      "auth/invalid-credential": "Incorrect email or password.",
+      "auth/invalid-email": "Invalid email address.",
+      "auth/user-disabled": "This account has been disabled.",
+      "auth/too-many-requests": "Too many attempts. Try again later.",
+      "auth/network-request-failed": "Network error. Check your internet.",
+      "auth/unauthorized-domain": "This website domain is not authorised in Firebase.",
+      "permission-denied": "Firestore permission denied. Check administrator security rules."
     };
 
     showMessage(
-      errors[error.code] || error.message ||
-      "Administrator login failed."
+      errors[error.code] || error.message || "Login failed. Please try again."
     );
 
   } finally {
+
     busy = false;
     button.disabled = false;
     button.textContent = "Secure administrator login";
+
   }
 });
 
