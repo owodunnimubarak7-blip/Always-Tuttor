@@ -4,15 +4,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071A35">
+  <meta name="theme-color" content="#071a35">
 
-  <title>Student Dashboard | Always Tuttor</title>
+  <title>Student Dashboard | Always Tutor</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../assets/css/dashboard.css">
+
   <script type="module" src="../assets/js/dashboard.js"></script>
 </head>
 
@@ -20,34 +22,48 @@
 
 <header class="dash-header">
   <div class="dash-nav">
+
     <a class="dash-brand" href="dashboard.html">
       <span class="brand-mark">A</span>
       Always<span>Tuttor</span>
     </a>
 
-    <button class="mobile-menu" id="menuButton"
-      aria-label="Toggle navigation" aria-expanded="false">
+    <button
+      class="mobile-menu"
+      id="menuButton"
+      aria-label="Toggle navigation"
+      aria-expanded="false">
       ☰
     </button>
 
-    <nav id="dashNav">
+    <nav id="dashNav" aria-label="Student navigation">
       <a class="active" href="dashboard.html">Dashboard</a>
       <a href="subjects.html">Examinations</a>
       <a href="results.html">Results</a>
       <a href="profile.html">Profile</a>
-      <button id="logoutButton" class="logout-link">Log out</button>
+      <button id="logoutButton" class="logout-link" type="button">
+        Log out
+      </button>
     </nav>
+
   </div>
 </header>
 
 <main class="dash-container">
 
+  <!-- WELCOME -->
+
   <section class="welcome-panel">
 
     <div class="welcome-content">
-      <span class="welcome-label">YOUR PERSONAL LEARNING SPACE</span>
 
-      <h1 id="welcomeTitle">Welcome back!</h1>
+      <span class="welcome-label">
+        YOUR PERSONAL LEARNING SPACE
+      </span>
+
+      <h1 id="welcomeTitle">
+        Welcome back!
+      </h1>
 
       <p>
         Your academic journey continues here.
@@ -58,6 +74,7 @@
         <span class="online-dot"></span>
         <span id="approvalStatus">Checking your account...</span>
       </div>
+
     </div>
 
     <div class="welcome-decoration">
@@ -68,14 +85,21 @@
 
   </section>
 
+
+  <!-- PROFILE SUMMARY -->
+
   <section class="profile-summary">
 
     <div class="avatar" id="studentAvatar">S</div>
 
     <div class="profile-summary-info">
+
       <span class="profile-caption">YOUR ACCOUNT</span>
+
       <h2 id="studentName">Loading your profile...</h2>
+
       <p id="studentEmail">Please wait...</p>
+
     </div>
 
     <a href="profile.html" class="profile-edit">
@@ -84,37 +108,52 @@
 
   </section>
 
+
+  <!-- ACADEMIC OVERVIEW -->
+
   <section class="section-block">
 
     <div class="section-heading">
+
       <div>
         <span class="section-caption">YOUR OVERVIEW</span>
         <h2>Academic overview</h2>
       </div>
+
       <span class="date-label" id="todayDate"></span>
+
     </div>
 
     <div class="stats-grid">
 
       <article class="stat-card">
+
         <div class="stat-icon green-icon">▤</div>
+
         <div>
           <span>Available subjects</span>
           <strong id="subjectCount">--</strong>
         </div>
+
       </article>
 
       <article class="stat-card">
+
         <div class="stat-icon blue-icon">✓</div>
+
         <div>
           <span>Completed examinations</span>
           <strong id="completedCount">--</strong>
         </div>
+
       </article>
 
     </div>
 
   </section>
+
+
+  <!-- QUICK ACCESS -->
 
   <section class="section-block">
 
@@ -128,37 +167,74 @@
     <div class="action-grid">
 
       <a href="subjects.html" class="action-card">
+
         <div class="action-icon green-icon">▤</div>
+
         <h3>Examinations</h3>
-        <p>Explore available subjects and examinations.</p>
-        <span class="action-arrow">Explore subjects →</span>
+
+        <p>
+          Explore available subjects and examinations.
+        </p>
+
+        <span class="action-arrow">
+          Explore subjects →
+        </span>
+
       </a>
+
 
       <a href="results.html" class="action-card">
+
         <div class="action-icon blue-icon">◈</div>
+
         <h3>My Results</h3>
-        <p>Review your submitted examination results.</p>
-        <span class="action-arrow">View results →</span>
+
+        <p>
+          Review your submitted examination results.
+        </p>
+
+        <span class="action-arrow">
+          View results →
+        </span>
+
       </a>
 
+
       <a href="profile.html" class="action-card">
+
         <div class="action-icon purple-icon">◎</div>
+
         <h3>My Profile</h3>
-        <p>View and manage your personal information.</p>
-        <span class="action-arrow">Open profile →</span>
+
+        <p>
+          View and manage your personal information.
+        </p>
+
+        <span class="action-arrow">
+          Open profile →
+        </span>
+
       </a>
 
     </div>
 
   </section>
 
+
+  <!-- PERSONAL INFORMATION -->
+
   <section class="section-block">
 
     <div class="section-heading">
+
       <div>
-        <span class="section-caption">YOUR ACCOUNT INFORMATION</span>
+        <span class="section-caption">
+          YOUR ACCOUNT INFORMATION
+        </span>
+
         <h2>Personal information</h2>
       </div>
+
     </div>
 
     <div class="information-card">
@@ -197,35 +273,61 @@
 
   </section>
 
+
+  <!-- RECENT ACTIVITY -->
+
   <section class="section-block activity-section">
 
     <div class="section-heading">
+
       <div>
         <span class="section-caption">YOUR LEARNING HISTORY</span>
         <h2>Recent activity</h2>
       </div>
+
     </div>
 
     <div class="activity-card" id="recentActivity">
+
       <div class="activity-empty-icon">◷</div>
+
       <h3>Your learning journey starts here</h3>
+
       <p>
         Your examination activity will appear here as you
         complete examinations.
       </p>
-      <a href="subjects.html">Explore examinations →</a>
+
+      <a href="subjects.html">
+        Explore examinations →
+      </a>
+
     </div>
 
   </section>
 
-  <div id="dashboardError" class="dashboard-error"
-    role="alert" aria-live="polite"></div>
+
+  <!-- ERROR MESSAGE -->
+
+  <div
+    id="dashboardError"
+    class="dashboard-error"
+    role="alert"
+    aria-live="polite">
+  </div>
 
 </main>
 
+
 <footer class="dash-footer">
-  <p>© <span id="footerYear"></span> Always Tuttor. All rights reserved.</p>
+
+  <p>
+    © <span id="footerYear"></span>
+    Always Tuttor. All rights reserved.
+  </p>
+
   <p>Learn. Grow. Excel.</p>
+
 </footer>
 
 </body>
