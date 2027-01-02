@@ -1,9 +1,5 @@
 
-import {
-  auth,
-  db,
-  authReady
-} from "./firebase.js";
+import { auth, db, authReady } from "./firebase-config.js";
 
 import {
   signInWithEmailAndPassword,
@@ -16,44 +12,22 @@ import {
   getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+const $ = id => document.getElementById(id);
 
-const form = document.getElementById("adminLoginForm");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const message = document.getElementById("adminLoginMessage");
-const button = document.getElementById("adminLoginButton");
-const toggle = document.getElementById("togglePassword");
+const form = $("adminLoginForm");
+const emailInput = $("email");
+const passwordInput = $("password");
+const button = $("adminLoginButton");
+const message = $("adminLoginMessage");
 
 let busy = false;
-
 
 function showMessage(text, type = "error") {
   message.textContent = text;
   message.className = `admin-message show ${type}`;
 }
 
-
-function loading(value) {
-  button.disabled = value;
-  button.textContent = value
-    ? "Authenticating..."
-    : "Secure administrator login";
-}
-
-
-toggle?.addEventListener("click", () => {
-
-  const visible = passwordInput.type === "password";
-
-  passwordInput.type = visible ? "text" : "password";
-
-  toggle.textContent = visible ? "Hide" : "Show";
-
-});
-
-
 form.addEventListener("submit", async event => {
-
   event.preventDefault();
 
   if (busy) return;
@@ -67,10 +41,12 @@ form.addEventListener("submit", async event => {
   }
 
   busy = true;
-  loading(true);
+  button.disabled = true;
+  button.textContent = "Verifying administrator...";
+
+  let authenticated = false;
 
   try {
-
     await authReady;
 
     const credential = await signInWithEmailAndPassword(
@@ -79,15 +55,15 @@ form.addEventListener("submit", async event => {
       password
     );
 
-    let user = credential.user;
+    authenticated = true;
 
-    await reload(user);
+    await reload(credential.user);
 
-    user = auth.currentUser;
+    const user = auth.currentUser;
 
-    if (!user.emailVerified) {
+    if (!user || !user.emailVerified) {
       throw new Error(
-        "Verify your administrator email before signing in."
+        "Please verify your administrator email before continuing."
       );
     }
 
@@ -97,65 +73,54 @@ form.addEventListener("submit", async event => {
 
     if (!snapshot.exists()) {
       throw new Error(
-        "This account has not been provisioned as an administrator."
+        "This account has not been registered as an administrator."
       );
     }
 
     const admin = snapshot.data();
 
-    const accountEmail = String(user.email || "")
-      .trim()
-      .toLowerCase();
-
-    const recordEmail = String(admin.email || "")
+    const registeredEmail = String(admin.email || "")
       .trim()
       .toLowerCase();
 
     if (
       admin.role !== "admin" ||
       admin.active !== true ||
-      !accountEmail ||
-      accountEmail !== recordEmail
+      registeredEmail !== String(user.email || "").toLowerCase()
     ) {
-      throw new Error(
-        "Administrator access denied. Check your administrator record."
-      );
+      throw new Error("Administrator access denied.");
     }
 
-    showMessage(
-      "Authentication successful. Opening your dashboard...",
-      "success"
-    );
+    showMessage("Login successful. Opening dashboard...", "success");
 
-    window.location.replace("admin/dashboard.html");
+    location.replace("admin/dashboard.html");
 
   } catch (error) {
+    console.error("Admin login:", error);
 
-    console.error("Administrator login error:", error);
-
-    if (auth.currentUser) {
+    if (authenticated && auth.currentUser) {
       try {
         await signOut(auth);
-      } catch (cleanupError) {
-        console.error(cleanupError);
+      } catch (logoutError) {
+        console.error(logoutError);
       }
     }
 
     const errors = {
       "auth/invalid-credential":
-        "Incorrect administrator email or password.",
+        "Incorrect email or password.",
 
       "auth/invalid-email":
         "Enter a valid email address.",
 
       "auth/too-many-requests":
-        "Too many login attempts. Please wait.",
+        "Too many attempts. Please wait and try again.",
 
       "auth/network-request-failed":
-        "Network connection failed.",
+        "Network error. Check your internet connection.",
 
       "auth/unauthorized-domain":
-        "This website domain is not authorised in Firebase."
+        "This domain is not authorised in Firebase."
     };
 
     showMessage(
@@ -164,13 +129,10 @@ form.addEventListener("submit", async event => {
     );
 
   } finally {
-
     busy = false;
-    loading(false);
-
+    button.disabled = false;
+    button.textContent = "Secure administrator login";
   }
-
 });
 
-
-console.log("Always Tutor admin login initialized.");
+$("year").textContent = new Date().getFullYear();
