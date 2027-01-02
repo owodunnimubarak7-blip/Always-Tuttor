@@ -1,5 +1,11 @@
 
-import { db } from "../firebase-config.js";
+import {
+  db,
+  requireAdmin,
+  adminLogout,
+  showMessage,
+  formatDate
+} from "./admin.js";
 
 import {
   collection,
@@ -11,37 +17,206 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-import {
-  requireAdmin,
-  adminLogout
-} from "./admin.js";
-
 
 const $ = id => document.getElementById(id);
 
 const tbody = $("participants");
 const message = $("message");
-const search = $("search");
 
 let students = [];
-let currentFilter = "all";
-let loading = false;
+let activeFilter = "all";
+let busy = false;
 
 
-function notify(text, type = "info") {
-  message.textContent = text;
-  message.className = `admin-message show ${type}`;
+function getStatus(student) {
+  return student.status || "pending";
+}
+
+
+function updateStatistics() {
+
+  $("totalCount").textContent = students.length;
+
+  $("pendingCount").textContent =
+    students.filter(s => getStatus(s) === "pending").length;
+
+  $("approvedCount").textContent =
+    students.filter(
+      s => getStatus(s) === "approved" && s.approved === true
+    ).length;
+
+  $("restrictedCount").textContent =
+    students.filter(
+      s => ["rejected", "suspended"].includes(getStatus(s))
+    ).length;
+
+}
+
+
+function makeCell(row, value) {
+
+  const cell = document.createElement("td");
+
+  cell.textContent = value || "Not provided";
+
+  row.appendChild(cell);
+
+  return cell;
+
+}
+
+
+function makeAction(label, callback, danger = false) {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "admin-button";
+  button.textContent = label;
+
+  if (danger) {
+    button.classList.add("danger");
+  }
+
+  button.addEventListener("click", callback);
+
+  return button;
+
+}
+
+
+function renderStudents() {
+
+  const term = $("search").value.trim().toLowerCase();
+
+  const filtered = students.filter(student => {
+
+    const status = getStatus(student);
+
+    const matchesStatus =
+      activeFilter === "all" ||
+      status === activeFilter;
+
+    const matchesSearch = [
+      student.fullName,
+      student.email,
+      student.phone,
+      student.uid
+    ].join(" ").toLowerCase().includes(term);
+
+    return matchesStatus && matchesSearch;
+
+  });
+
+  tbody.replaceChildren();
+
+  $("recordCount").textContent =
+    `Showing ${filtered.length} of ${students.length} students.`;
+
+  if (!filtered.length) {
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 7;
+    cell.textContent = "No matching student records found.";
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+
+    return;
+
+  }
+
+  filtered.forEach(student => {
+
+    const row = document.createElement("tr");
+
+    makeCell(row, student.fullName || "Unnamed student");
+
+    makeCell(row, student.email);
+
+    makeCell(row, student.phone);
+
+    makeCell(
+      row,
+      student.emailVerified ? "Verified" : "Not verified"
+    );
+
+    makeCell(row, formatDate(student.createdAt));
+
+    const statusCell = document.createElement("td");
+
+    const badge = document.createElement("span");
+
+    const status = getStatus(student);
+
+    badge.className = `admin-status ${status}`;
+    badge.textContent = status;
+
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    const actions = document.createElement("td");
+
+    if (status === "pending") {
+
+      actions.appendChild(
+        makeAction(
+          "Approve",
+          () => updateStudent(student.uid, "approved")
+        )
+      );
+
+      actions.appendChild(
+        makeAction(
+          "Reject",
+          () => updateStudent(student.uid, "rejected"),
+          true
+        )
+      );
+
+    } else if (status === "approved") {
+
+      actions.appendChild(
+        makeAction(
+          "Suspend",
+          () => updateStudent(student.uid, "suspended"),
+          true
+        )
+      );
+
+    } else {
+
+      actions.appendChild(
+        makeAction(
+          "Reactivate",
+          () => updateStudent(student.uid, "approved")
+        )
+      );
+
+    }
+
+    row.appendChild(actions);
+
+    tbody.appendChild(row);
+
+  });
+
 }
 
 
 async function loadStudents() {
 
-  if (loading) return;
+  if (busy) return;
 
-  loading = true;
+  busy = true;
+
+  $("refresh").disabled = true;
+  $("refresh").textContent = "Loading...";
 
   tbody.innerHTML =
-    "<tr><td colspan='5'>Loading students...</td></tr>";
+    "<tr><td colspan='7'>Loading student records...</td></tr>";
 
   try {
 
@@ -59,243 +234,115 @@ async function loadStudents() {
       ...item.data()
     }));
 
-    render();
+    updateStatistics();
 
-    notify(
+    renderStudents();
+
+    showMessage(
+      message,
       `${students.length} student records loaded.`,
       "success"
     );
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Student loading error:", error);
 
     tbody.innerHTML =
-      "<tr><td colspan='5'>Unable to load students.</td></tr>";
+      "<tr><td colspan='7'>Unable to load student records. Check your permissions and connection.</td></tr>";
 
-    notify(
+    showMessage(
+      message,
       error.message || "Student loading failed.",
       "error"
     );
 
   } finally {
 
-    loading = false;
+    busy = false;
+
+    $("refresh").disabled = false;
+    $("refresh").textContent = "Refresh records";
 
   }
-
-}
-
-
-function createCell(row, value) {
-
-  const cell = document.createElement("td");
-
-  cell.textContent = value || "Not provided";
-
-  row.appendChild(cell);
-
-  return cell;
-
-}
-
-
-function createButton(label, callback, danger = false) {
-
-  const button = document.createElement("button");
-
-  button.type = "button";
-  button.className = "admin-button";
-  button.textContent = label;
-
-  if (danger) {
-    button.style.background = "#dc2626";
-  }
-
-  button.addEventListener("click", callback);
-
-  return button;
-
-}
-
-
-function render() {
-
-  const term = search.value.trim().toLowerCase();
-
-  const filtered = students.filter(student => {
-
-    const status = student.status || "pending";
-
-    const matchesStatus =
-      currentFilter === "all" ||
-      currentFilter === status;
-
-    const searchable = [
-      student.fullName,
-      student.email,
-      student.phone
-    ].join(" ").toLowerCase();
-
-    return matchesStatus && searchable.includes(term);
-
-  });
-
-  tbody.replaceChildren();
-
-  if (!filtered.length) {
-
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-
-    cell.colSpan = 5;
-    cell.textContent = "No matching students found.";
-
-    row.appendChild(cell);
-    tbody.appendChild(row);
-
-    return;
-
-  }
-
-  filtered.forEach(student => {
-
-    const row = document.createElement("tr");
-
-    createCell(row, student.fullName);
-    createCell(row, student.email);
-    createCell(row, student.phone);
-
-    const statusCell = document.createElement("td");
-
-    const badge = document.createElement("span");
-
-    const status = student.status || "pending";
-
-    badge.className = `admin-status ${status}`;
-    badge.textContent = status;
-
-    statusCell.appendChild(badge);
-    row.appendChild(statusCell);
-
-    const actionCell = document.createElement("td");
-
-    if (status === "pending") {
-
-      actionCell.appendChild(
-        createButton(
-          "Approve",
-          () => updateStudent(student.uid, "approved")
-        )
-      );
-
-      actionCell.appendChild(
-        createButton(
-          "Reject",
-          () => updateStudent(student.uid, "rejected"),
-          true
-        )
-      );
-
-    } else if (status === "approved") {
-
-      actionCell.appendChild(
-        createButton(
-          "Suspend",
-          () => updateStudent(student.uid, "suspended"),
-          true
-        )
-      );
-
-    } else if (
-      status === "suspended" ||
-      status === "rejected"
-    ) {
-
-      actionCell.appendChild(
-        createButton(
-          "Reactivate",
-          () => updateStudent(student.uid, "approved")
-        )
-      );
-
-    }
-
-    row.appendChild(actionCell);
-
-    tbody.appendChild(row);
-
-  });
 
 }
 
 
 async function updateStudent(uid, newStatus) {
 
-  const action = {
+  const student = students.find(item => item.uid === uid);
+
+  if (!student) {
+    showMessage(message, "Student record not found.", "error");
+    return;
+  }
+
+  if (newStatus === "approved" && student.emailVerified !== true) {
+
+    showMessage(
+      message,
+      "This student must verify their email before approval.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  const actionNames = {
     approved: "approve",
     rejected: "reject",
     suspended: "suspend"
-  }[newStatus];
+  };
 
-  if (!confirm(`Are you sure you want to ${action} this student?`)) {
+  const action = actionNames[newStatus];
+
+  if (!confirm(
+    `Are you sure you want to ${action} ${student.fullName || "this student"}?`
+  )) {
     return;
   }
 
   try {
 
-    notify("Updating student record...", "info");
+    const { user } = await requireAdmin();
 
-    const student = students.find(
-      item => item.uid === uid
+    showMessage(
+      message,
+      "Updating student account...",
+      "info"
     );
 
-    if (!student) {
-      throw new Error("Student record not found.");
-    }
-
-    if (
-      newStatus === "approved" &&
-      student.emailVerified !== true
-    ) {
-      throw new Error(
-        "This student has not verified their email address."
-      );
-    }
-
     const updates = {
-
       approved: newStatus === "approved",
-
       status: newStatus
-
     };
-
-    const now = serverTimestamp();
 
     if (newStatus === "approved") {
 
-      updates.approvedAt = now;
-
-      updates.approvedBy = "administrator";
+      updates.approvedAt = serverTimestamp();
+      updates.approvedBy = user.uid;
 
       if (
         student.status === "rejected" ||
         student.status === "suspended"
       ) {
-        updates.reactivatedAt = now;
-        updates.reactivatedBy = "administrator";
+
+        updates.reactivatedAt = serverTimestamp();
+        updates.reactivatedBy = user.uid;
+
       }
 
     } else if (newStatus === "rejected") {
 
-      updates.rejectedAt = now;
-      updates.rejectedBy = "administrator";
+      updates.rejectedAt = serverTimestamp();
+      updates.rejectedBy = user.uid;
 
     } else if (newStatus === "suspended") {
 
-      updates.suspendedAt = now;
-      updates.suspendedBy = "administrator";
+      updates.suspendedAt = serverTimestamp();
+      updates.suspendedBy = user.uid;
 
     }
 
@@ -304,25 +351,24 @@ async function updateStudent(uid, newStatus) {
       updates
     );
 
-    students = students.map(item =>
-      item.uid === uid
-        ? { ...item, ...updates }
-        : item
-    );
+    // Reload from Firestore so the table reflects
+    // the actual saved server record.
 
-    render();
+    await loadStudents();
 
-    notify(
-      `Student ${action}d successfully.`,
+    showMessage(
+      message,
+      `Student account successfully ${action}d.`,
       "success"
     );
 
   } catch (error) {
 
-    console.error("Student update error:", error);
+    console.error("Student account update error:", error);
 
-    notify(
-      error.message || "Unable to update student.",
+    showMessage(
+      message,
+      error.message || "Unable to update student account.",
       "error"
     );
 
@@ -331,28 +377,96 @@ async function updateStudent(uid, newStatus) {
 }
 
 
+// ======================================
+// SEARCH AND FILTERS
+// ======================================
+
+$("search").addEventListener(
+  "input",
+  renderStudents
+);
+
+
+$("statusFilter").addEventListener(
+  "change",
+  event => {
+
+    activeFilter = event.target.value;
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button.dataset.filter === activeFilter
+      );
+
+    });
+
+    renderStudents();
+
+  }
+);
+
+
 document.querySelectorAll("[data-filter]").forEach(button => {
 
   button.addEventListener("click", () => {
 
-    currentFilter = button.dataset.filter;
+    activeFilter = button.dataset.filter;
+
+    $("statusFilter").value = activeFilter;
 
     document.querySelectorAll("[data-filter]").forEach(item => {
-      item.classList.toggle("active", item === button);
+
+      item.classList.toggle(
+        "active",
+        item === button
+      );
+
     });
 
-    render();
+    renderStudents();
 
   });
 
 });
 
 
-search.addEventListener("input", render);
+$("refresh").addEventListener(
+  "click",
+  loadStudents
+);
 
-$("refresh").addEventListener("click", loadStudents);
 
-$("logout").addEventListener("click", adminLogout);
+$("logout").addEventListener(
+  "click",
+  async () => {
+
+    if (!confirm("Are you sure you want to log out?")) {
+      return;
+    }
+
+    await adminLogout();
+
+  }
+);
+
+
+$("menuButton").addEventListener("click", () => {
+
+  const nav = $("adminNav");
+
+  const open = nav.classList.toggle("open");
+
+  $("menuButton").setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+});
+
+
+$("year").textContent = new Date().getFullYear();
 
 
 loadStudents();
