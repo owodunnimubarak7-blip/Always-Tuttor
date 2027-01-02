@@ -13,7 +13,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // ADMIN SECURITY
+    // ADMINISTRATOR SECURITY
 
     function adminPath() {
       return /databases/$(database)/documents/admins/$(request.auth.uid);
@@ -48,7 +48,6 @@ service cloud.firestore {
     // ADMIN DOCUMENTS
 
     match /admins/{adminId} {
-
       allow get: if signedIn()
         && request.auth.uid == adminId;
 
@@ -59,9 +58,9 @@ service cloud.firestore {
 
     match /users/{userId} {
 
-      allow get: if signedIn()
-        && request.auth.uid == userId
-        || isAdmin();
+      allow get: if (
+        signedIn() && request.auth.uid == userId
+      ) || isAdmin();
 
       allow list: if isAdmin();
 
@@ -128,7 +127,7 @@ service cloud.firestore {
 
       ) || (
 
-        // ADMINISTRATOR MANAGEMENT
+        // ADMINISTRATOR STUDENT MANAGEMENT
 
         isAdmin()
         && resource.data.role == "student"
