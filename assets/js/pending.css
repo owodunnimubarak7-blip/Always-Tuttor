@@ -1,0 +1,241 @@
+
+.pending-card {
+  max-width: 490px;
+}
+
+.pending-eyebrow {
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.pending-side-points {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  color: #d1fae5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pending-status-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 36px;
+  margin-bottom: 19px;
+}
+
+.pending-status-icon.approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.pending-status-icon.rejected,
+.pending-status-icon.suspended {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.pending-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #059669;
+  margin-bottom: 9px;
+}
+
+.pending-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e5ebf2;
+  border-radius: 13px;
+  background: #fbfcfe;
+  margin-bottom: 22px;
+}
+
+.pending-avatar {
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #071a35;
+  color: white;
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.pending-profile-info {
+  min-width: 0;
+}
+
+.pending-profile-info span,
+.pending-profile-info strong,
+.pending-profile-info small {
+  display: block;
+}
+
+.pending-profile-info span {
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-weight: 800;
+  color: #059669;
+  margin-bottom: 3px;
+}
+
+.pending-profile-info strong {
+  font-size: 14px;
+  color: #071a35;
+  overflow-wrap: anywhere;
+}
+
+.pending-profile-info small {
+  color: #718096;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.pending-progress {
+  border: 1px solid #e5ebf2;
+  border-radius: 13px;
+  padding: 17px;
+  margin: 20px 0;
+}
+
+.pending-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.pending-progress-heading strong {
+  color: #071a35;
+}
+
+.pending-progress-heading span {
+  color: #059669;
+  font-weight: 800;
+}
+
+.pending-progress-track {
+  height: 7px;
+  background: #e9eef4;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0 20px;
+}
+
+.pending-progress-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg,#10b981,#059669);
+  border-radius: inherit;
+  transition: width .4s ease;
+}
+
+.pending-steps {
+  display: grid;
+  gap: 17px;
+}
+
+.pending-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  opacity: .55;
+}
+
+.pending-step.complete,
+.pending-step.current {
+  opacity: 1;
+}
+
+.pending-step > span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #edf1f5;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pending-step.complete > span {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.pending-step.current > span {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.pending-step strong,
+.pending-step small {
+  display: block;
+}
+
+.pending-step strong {
+  font-size: 12px;
+  color: #15243b;
+}
+
+.pending-step small {
+  font-size: 10px;
+  color: #718096;
+  margin-top: 2px;
+}
+
+.pending-secondary-button {
+  width: 100%;
+  min-height: 45px;
+  margin-top: 11px;
+  border: 1px solid #e5ebf2;
+  border-radius: 9px;
+  background: white;
+  color: #475569;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pending-secondary-button:hover {
+  background: #f8fafc;
+}
+
+.pending-footer {
+  text-align: center;
+  margin-top: 23px;
+  color: #718096;
+  font-size: 11px;
+}
+
+@media(max-width: 800px) {
+  .pending-card {
+    max-width: 490px;
+  }
+}
+
+@media(max-width: 380px) {
+  .pending-card {
+    padding: 22px 15px;
+  }
+
+  .pending-progress {
+    padding: 13px;
+  }
+}
