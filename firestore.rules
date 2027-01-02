@@ -4,10 +4,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // =========================================
-    // AUTHENTICATION
-    // =========================================
-
     function signedIn() {
       return request.auth != null;
     }
@@ -17,9 +13,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // =========================================
-    // ADMINISTRATOR SECURITY
-    // =========================================
+    // ADMIN SECURITY
 
     function adminPath() {
       return /databases/$(database)/documents/admins/$(request.auth.uid);
@@ -36,9 +30,7 @@ service cloud.firestore {
           == request.auth.token.email.lower();
     }
 
-    // =========================================
     // STUDENT SECURITY
-    // =========================================
 
     function userPath() {
       return /databases/$(database)/documents/users/$(request.auth.uid);
@@ -53,39 +45,27 @@ service cloud.firestore {
         && get(userPath()).data.emailVerified == true;
     }
 
-    // =========================================
-    // ADMINISTRATOR RECORDS
-    // =========================================
+    // ADMIN DOCUMENTS
 
     match /admins/{adminId} {
 
       allow get: if signedIn()
         && request.auth.uid == adminId;
 
-      // Administrator records can only be
-      // provisioned by the project owner.
-
       allow list, create, update, delete: if false;
     }
 
-    // =========================================
-    // STUDENT PROFILES
-    // =========================================
+    // STUDENT DOCUMENTS
 
     match /users/{userId} {
 
-      // Students can access their own profiles.
-      // Administrators can access student profiles.
-
-      allow get: if isAdmin()
-        || (
-          signedIn()
-          && request.auth.uid == userId
-        );
+      allow get: if signedIn()
+        && request.auth.uid == userId
+        || isAdmin();
 
       allow list: if isAdmin();
 
-      // Student registration.
+      // STUDENT REGISTRATION
 
       allow create: if signedIn()
         && request.auth.uid == userId
@@ -110,10 +90,32 @@ service cloud.firestore {
           "createdAt"
         ]);
 
-      // Student email verification.
-      // Students cannot change other profile fields.
+      // STUDENT PROFILE UPDATES
 
       allow update: if (
+
+        signedIn()
+        && request.auth.uid == userId
+        && resource.data.role == "student"
+        && request.resource.data.role == "student"
+        && request.resource.data.uid == userId
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.approved == resource.data.approved
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.emailVerified
+          == resource.data.emailVerified
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["fullName", "phone"])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 20
+
+      ) || (
+
+        // EMAIL VERIFICATION
 
         signedIn()
         && request.auth.uid == userId
@@ -126,7 +128,7 @@ service cloud.firestore {
 
       ) || (
 
-        // Administrator student management.
+        // ADMINISTRATOR MANAGEMENT
 
         isAdmin()
         && resource.data.role == "student"
@@ -165,9 +167,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // =========================================
     // SUBJECTS
-    // =========================================
 
     match /subjects/{subjectId} {
 
@@ -180,17 +180,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // =========================================
     // SYSTEM DOCUMENTS
-    // =========================================
 
     match /system/{document=**} {
       allow read, write: if false;
     }
 
-    // =========================================
     // DEFAULT DENY
-    // =========================================
 
     match /{document=**} {
       allow read, write: if false;
