@@ -1,11 +1,17 @@
 
-import { auth } from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
 
 import {
   createUserWithEmailAndPassword,
   updateProfile,
   sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
   initializeAuthPersistence,
@@ -31,7 +37,7 @@ form.addEventListener("submit", async event => {
     document.getElementById("fullName").value.trim();
 
   const email =
-    document.getElementById("email").value.trim();
+    document.getElementById("email").value.trim().toLowerCase();
 
   const password =
     document.getElementById("password").value;
@@ -43,49 +49,65 @@ form.addEventListener("submit", async event => {
     document.getElementById("acceptTerms").checked;
 
 
-  if (fullName.length < 2) {
+  if (fullName.length < 2 || fullName.length > 100) {
+
     showAuthMessage(
       message,
-      "Please enter your full name.",
+      "Enter a valid full name.",
       "error"
     );
+
     return;
+
   }
 
   if (password.length < 8) {
+
     showAuthMessage(
       message,
-      "Your password must contain at least 8 characters.",
+      "Password must contain at least 8 characters.",
       "error"
     );
+
     return;
+
   }
 
   if (password !== confirmPassword) {
+
     showAuthMessage(
       message,
       "Your passwords do not match.",
       "error"
     );
+
     return;
+
   }
 
   if (!acceptTerms) {
+
     showAuthMessage(
       message,
-      "Please accept the terms before continuing.",
+      "Please accept the terms and conditions.",
       "error"
     );
+
     return;
+
   }
 
 
   setButtonLoading(button, true, "Create account");
 
 
+  let createdUser = null;
+
   try {
 
     await initializeAuthPersistence();
+
+    // 1. Create authentication account.
 
     const credential =
       await createUserWithEmailAndPassword(
@@ -94,33 +116,87 @@ form.addEventListener("submit", async event => {
         password
       );
 
-    const user = credential.user;
+    createdUser = credential.user;
 
-    await updateProfile(user, {
+    // 2. Save student's real name.
+
+    await updateProfile(createdUser, {
       displayName: fullName
     });
 
-    await sendEmailVerification(user);
+    // 3. Create pending student profile in Firestore.
+
+    await setDoc(
+      doc(db, "users", createdUser.uid),
+      {
+
+        uid: createdUser.uid,
+
+        fullName: fullName,
+
+        email: email,
+
+        phone: "",
+
+        role: "student",
+
+        approved: false,
+
+        status: "pending",
+
+        emailVerified: false,
+
+        createdAt: serverTimestamp()
+
+      }
+    );
+
+    // 4. Send verification email.
+
+    await sendEmailVerification(createdUser);
 
     showAuthMessage(
       message,
-      "Your account has been created. A verification email has been sent. Please check your inbox and spam folder.",
+      "Registration successful! Your student profile has been created. Please verify your email.",
       "success"
     );
 
-    form.reset();
-
-    // Keep the Firebase session active so that the
-    // verification page can access the signed-in user.
+    // 5. Keep the session active.
 
     setTimeout(() => {
-      window.location.href = "verify-email.html";
+
+      location.replace("verify-email.html");
+
     }, 1200);
 
 
   } catch (error) {
 
     console.error("Registration error:", error);
+
+    // If Firestore profile creation fails, do not leave
+    // an incomplete authentication account silently active.
+
+    if (createdUser) {
+
+      try {
+        await createdUser.delete();
+      } catch (cleanupError) {
+
+        console.error(
+          "Incomplete registration cleanup failed:",
+          cleanupError
+        );
+
+        try {
+          await auth.signOut();
+        } catch (signOutError) {
+          console.error(signOutError);
+        }
+
+      }
+
+    }
 
     showAuthMessage(
       message,
