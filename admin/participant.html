@@ -2,19 +2,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a35">
 
-  <title>Student Management | Always Tutor</title>
+<title>Student Management | Always Tutor</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
 
-  <link rel="stylesheet" href="../assets/css/admin.css">
-
-  <script type="module" src="participants.js"></script>
+<script type="module" src="participants.js"></script>
 </head>
 
 <body>
@@ -26,13 +26,20 @@
     ALWAYS <span>TUTOR ADMIN</span>
   </a>
 
-  <nav class="admin-nav">
+  <button id="menuButton" class="admin-menu-button"
+    type="button" aria-expanded="false">
+    ☰
+  </button>
+
+  <nav class="admin-nav" id="adminNav">
     <a href="dashboard.html">Dashboard</a>
     <a class="active" href="participant.html">Students</a>
     <a href="subjects.html">Subjects</a>
     <a href="questions.html">Questions</a>
     <a href="exams.html">Examinations</a>
-    <button id="logout">Logout</button>
+    <a href="results.html">Results</a>
+    <a href="analytics.html">Analytics</a>
+    <button id="logout" type="button">Log out</button>
   </nav>
 
 </header>
@@ -42,27 +49,65 @@
 
   <section class="admin-hero">
 
-    <span class="admin-eyebrow">STUDENT ADMINISTRATION</span>
+    <span class="admin-eyebrow">
+      STUDENT ADMINISTRATION
+    </span>
 
     <h1>Student management</h1>
 
     <p>
-      Review student applications, approve registrations
-      and manage student account access.
+      Review student registrations, approve accounts,
+      suspend access and manage student records.
     </p>
+
+  </section>
+
+
+  <div id="message" class="admin-message" role="status"></div>
+
+
+  <section class="admin-grid">
+
+    <article class="admin-stat">
+      <div class="admin-stat-icon">♙</div>
+      <h3>All students</h3>
+      <strong id="totalCount">—</strong>
+    </article>
+
+    <article class="admin-stat">
+      <div class="admin-stat-icon">◷</div>
+      <h3>Pending</h3>
+      <strong id="pendingCount">—</strong>
+    </article>
+
+    <article class="admin-stat">
+      <div class="admin-stat-icon">✓</div>
+      <h3>Approved</h3>
+      <strong id="approvedCount">—</strong>
+    </article>
+
+    <article class="admin-stat">
+      <div class="admin-stat-icon">!</div>
+      <h3>Restricted</h3>
+      <strong id="restrictedCount">—</strong>
+    </article>
 
   </section>
 
 
   <section class="admin-panel">
 
-    <h2>Registered students</h2>
+    <div class="admin-section-heading">
+      <div>
+        <span class="admin-eyebrow">STUDENT RECORDS</span>
+        <h2>Registered students</h2>
+        <p>Search, filter and manage student accounts.</p>
+      </div>
 
-    <p>
-      All student profiles registered on Always Tutor.
-    </p>
-
-    <div id="message" class="admin-message"></div>
+      <button id="refresh" class="admin-button">
+        Refresh records
+      </button>
+    </div>
 
 
     <div class="admin-toolbar">
@@ -71,12 +116,16 @@
         type="search"
         id="search"
         class="admin-search"
-        placeholder="Search by name, email or phone"
+        placeholder="Search student name, email or phone..."
       >
 
-      <button id="refresh" class="admin-button">
-        Refresh students
-      </button>
+      <select id="statusFilter" class="admin-select">
+        <option value="all">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="suspended">Suspended</option>
+      </select>
 
     </div>
 
@@ -115,26 +164,33 @@
             <th>Student</th>
             <th>Email</th>
             <th>Phone</th>
+            <th>Email verification</th>
+            <th>Registration date</th>
             <th>Status</th>
-            <th>Action</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
         <tbody id="participants">
-
           <tr>
-            <td colspan="5">Loading student records...</td>
+            <td colspan="7">Loading student records...</td>
           </tr>
-
         </tbody>
 
       </table>
 
     </div>
 
+    <p id="recordCount" class="admin-record-count"></p>
+
   </section>
 
 </main>
+
+
+<footer class="admin-footer">
+  © <span id="year"></span> Always Tutor Administration.
+</footer>
 
 </body>
 </html>
