@@ -4,13 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071A35">
+  <meta name="theme-color" content="#071a35">
 
-  <title>Approval Pending | Always Tuttor</title>
+  <title>Approval Pending | Always Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/css/auth.css">
+  <link rel="stylesheet" href="assets/css/pending.css">
+
+  <script type="module" src="assets/js/pending-approval.js"></script>
 </head>
 
 <body class="auth-page">
@@ -20,48 +26,147 @@
   <aside class="auth-side">
 
     <a href="index.html" class="auth-brand">
-      Always<span>Tuttor</span>
+      Always<span>Tutor</span>
     </a>
 
     <div class="auth-side-content">
-      <h1>Your academic journey is almost ready.</h1>
+
+      <div class="pending-eyebrow">
+        YOUR LEARNING JOURNEY
+      </div>
+
+      <h1>One step closer to your future.</h1>
+
       <p>
-        Your email has been verified. An administrator
-        must approve your student account before you
-        can access the learning environment.
+        Your registration is important to us.
+        Our administration team will review your
+        application before granting access to
+        your learning environment.
       </p>
+
+      <div class="pending-side-points">
+        <div>✓ Secure student accounts</div>
+        <div>✓ Verified registrations</div>
+        <div>✓ Quality learning environment</div>
+      </div>
+
     </div>
 
     <div class="auth-side-footer">
-      Learn. Grow. Excel.
+      Learn. Grow. Excel. — Always Tutor
     </div>
 
   </aside>
 
   <main class="auth-main">
 
-    <div class="auth-card">
+    <div class="auth-card pending-card">
 
-      <div class="auth-icon">◷</div>
-
-      <h2>Approval pending</h2>
-
-      <p class="auth-subtitle">
-        Your registration has been received successfully.
-        Please wait while an administrator reviews your application.
-      </p>
-
-      <div class="auth-message show info">
-        Your account is awaiting administrator approval.
+      <div class="pending-status-icon" id="statusIcon">
+        <span>◷</span>
       </div>
 
-      <a href="login.html" class="auth-button"
-        style="text-decoration:none;display:flex;align-items:center;justify-content:center">
-        Return to login
-      </a>
+      <div class="pending-label" id="statusLabel">
+        ACCOUNT STATUS
+      </div>
 
-      <div class="auth-switch">
-        Need assistance?
+      <h2 id="statusTitle">
+        Checking your account...
+      </h2>
+
+      <p class="auth-subtitle" id="statusDescription">
+        Please wait while we retrieve your registration information.
+      </p>
+
+      <div class="pending-profile">
+
+        <div class="pending-avatar" id="studentAvatar">
+          S
+        </div>
+
+        <div class="pending-profile-info">
+          <span>STUDENT ACCOUNT</span>
+          <strong id="studentName">Loading...</strong>
+          <small id="studentEmail">Please wait...</small>
+        </div>
+
+      </div>
+
+      <div
+        class="auth-message"
+        id="pendingMessage"
+        role="status"
+        aria-live="polite">
+      </div>
+
+      <div class="pending-progress">
+
+        <div class="pending-progress-heading">
+          <strong>Registration progress</strong>
+          <span id="progressText">Checking...</span>
+        </div>
+
+        <div class="pending-progress-track">
+          <div
+            class="pending-progress-fill"
+            id="progressFill">
+          </div>
+        </div>
+
+        <div class="pending-steps">
+
+          <div class="pending-step complete" id="stepAccount">
+            <span>1</span>
+            <div>
+              <strong>Account created</strong>
+              <small>Your registration was received.</small>
+            </div>
+          </div>
+
+          <div class="pending-step" id="stepEmail">
+            <span>2</span>
+            <div>
+              <strong>Email verification</strong>
+              <small>Verify your email address.</small>
+            </div>
+          </div>
+
+          <div class="pending-step" id="stepApproval">
+            <span>3</span>
+            <div>
+              <strong>Administrator approval</strong>
+              <small>Awaiting account review.</small>
+            </div>
+          </div>
+
+          <div class="pending-step" id="stepAccess">
+            <span>4</span>
+            <div>
+              <strong>Learning access</strong>
+              <small>Your student dashboard.</small>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="auth-button"
+        id="refreshStatus">
+        <span id="refreshText">Refresh account status</span>
+      </button>
+
+      <button
+        type="button"
+        class="pending-secondary-button"
+        id="logoutButton">
+        Sign out
+      </button>
+
+      <div class="pending-footer">
+        Need help?
         <a href="mailto:support@alwaystutor.com" class="auth-link">
           Contact support
         </a>
