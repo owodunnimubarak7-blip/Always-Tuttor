@@ -2,98 +2,322 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Profile | Always Tutor</title>
-<link rel="stylesheet" href="../assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071a35">
+
+  <title>My Profile | Always Tutor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/profile.css">
+
+  <script type="module" src="../assets/js/profile.js"></script>
 </head>
 
 <body>
 
-<header>
-  <div class="bar">
-    <a class="brand" href="dashboard.html">Always Tutor</a>
-    <nav class="navlinks">
-      <a href="subjects.html">Subjects</a>
-      <a href="results.html">Results</a>
+<header class="dash-header">
+  <div class="dash-nav">
+
+    <a class="dash-brand" href="dashboard.html">
+      <span class="brand-mark">A</span>
+      Always<span>Tuttor</span>
+    </a>
+
+    <button
+      class="mobile-menu"
+      id="menuButton"
+      aria-label="Toggle navigation"
+      aria-expanded="false">
+      ☰
+    </button>
+
+    <nav id="dashNav">
       <a href="dashboard.html">Dashboard</a>
+      <a href="subjects.html">Examinations</a>
+      <a href="results.html">Results</a>
+      <a class="active" href="profile.html">Profile</a>
+      <button id="logoutButton" class="logout-link" type="button">
+        Log out
+      </button>
     </nav>
+
   </div>
 </header>
 
-<main>
+<main class="profile-container">
 
-<section class="panel narrow">
+  <!-- PAGE HEADING -->
 
-<h1>My Profile</h1>
+  <section class="profile-heading">
+    <div>
+      <span class="profile-eyebrow">YOUR PERSONAL SPACE</span>
+      <h1>My Profile</h1>
+      <p>Manage your personal information and account security.</p>
+    </div>
 
-<div id="profile">
-  Loading profile...
-</div>
+    <a href="dashboard.html" class="back-link">
+      ← Back to dashboard
+    </a>
+  </section>
 
-<p id="message" class="notice" role="status"></p>
 
-<button id="logout" type="button">
-  Logout
-</button>
+  <!-- PROFILE HERO -->
 
-</section>
+  <section class="profile-hero">
+
+    <div class="profile-avatar-large" id="profileAvatar">
+      S
+    </div>
+
+    <div class="profile-hero-info">
+
+      <span>STUDENT ACCOUNT</span>
+
+      <h2 id="heroName">Loading profile...</h2>
+
+      <p id="heroEmail">Please wait...</p>
+
+      <div class="profile-badges">
+
+        <span id="accountBadge" class="profile-badge">
+          Checking account...
+        </span>
+
+        <span id="emailBadge" class="profile-badge">
+          Checking email...
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- PERSONAL INFORMATION -->
+
+  <section class="profile-section">
+
+    <div class="profile-section-heading">
+      <div>
+        <span class="profile-eyebrow">PERSONAL DETAILS</span>
+        <h2>Personal information</h2>
+        <p>Update the information associated with your account.</p>
+      </div>
+    </div>
+
+    <form id="profileForm" class="profile-form">
+
+      <div class="profile-fields">
+
+        <div class="profile-field full-width">
+
+          <label for="fullName">Full name</label>
+
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="Enter your full name"
+            minlength="2"
+            maxlength="100"
+            required>
+
+        </div>
+
+        <div class="profile-field">
+
+          <label for="email">Email address</label>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            readonly
+            disabled>
+
+          <small>Your registered email address cannot be changed here.</small>
+
+        </div>
+
+        <div class="profile-field">
+
+          <label for="phone">Phone number</label>
+
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="Enter your phone number"
+            maxlength="20">
+
+        </div>
+
+      </div>
+
+      <div class="profile-form-footer">
+
+        <span id="profileMessage" role="status" aria-live="polite"></span>
+
+        <button type="submit" id="saveProfileButton">
+          Save changes
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+
+  <!-- ACCOUNT INFORMATION -->
+
+  <section class="profile-section">
+
+    <div class="profile-section-heading">
+      <div>
+        <span class="profile-eyebrow">ACCOUNT OVERVIEW</span>
+        <h2>Account information</h2>
+      </div>
+    </div>
+
+    <div class="profile-information">
+
+      <div class="profile-info-row">
+        <span>Account type</span>
+        <strong>Student</strong>
+      </div>
+
+      <div class="profile-info-row">
+        <span>Approval status</span>
+        <strong id="accountStatus">Loading...</strong>
+      </div>
+
+      <div class="profile-info-row">
+        <span>Email verification</span>
+        <strong id="verificationStatus">Loading...</strong>
+      </div>
+
+      <div class="profile-info-row">
+        <span>Registration date</span>
+        <strong id="registrationDate">Unavailable</strong>
+      </div>
+
+      <div class="profile-info-row">
+        <span>Student ID</span>
+        <strong id="studentId">Loading...</strong>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- PASSWORD SECURITY -->
+
+  <section class="profile-section">
+
+    <div class="profile-section-heading">
+      <div>
+        <span class="profile-eyebrow">ACCOUNT SECURITY</span>
+        <h2>Change password</h2>
+        <p>Keep your Always Tutor account secure.</p>
+      </div>
+    </div>
+
+    <form id="passwordForm" class="profile-form">
+
+      <div class="profile-fields">
+
+        <div class="profile-field full-width">
+
+          <label for="currentPassword">
+            Current password
+          </label>
+
+          <input
+            type="password"
+            id="currentPassword"
+            autocomplete="current-password"
+            placeholder="Enter your current password"
+            required>
+
+        </div>
+
+        <div class="profile-field">
+
+          <label for="newPassword">
+            New password
+          </label>
+
+          <input
+            type="password"
+            id="newPassword"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="At least 8 characters"
+            required>
+
+          <small>Use at least 8 characters.</small>
+
+        </div>
+
+        <div class="profile-field">
+
+          <label for="confirmNewPassword">
+            Confirm new password
+          </label>
+
+          <input
+            type="password"
+            id="confirmNewPassword"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="Enter new password again"
+            required>
+
+        </div>
+
+      </div>
+
+      <div class="profile-form-footer">
+
+        <span id="passwordMessage" role="status" aria-live="polite"></span>
+
+        <button type="submit" id="changePasswordButton">
+          Update password
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+
+  <!-- GENERAL MESSAGE -->
+
+  <div
+    id="profileError"
+    class="profile-error"
+    role="alert">
+  </div>
 
 </main>
 
-<script type="module">
 
-import {
-  getUserProfile,
-  logout,
-  formatDate,
-  escapeHTML
-} from "../assets/js/auth.js";
-
-const profileContainer = document.querySelector("#profile");
-const message = document.querySelector("#message");
-
-try {
-
-  const { user, profile } = await getUserProfile();
-
-  const details = [
-    ["Full Name", profile.fullName],
-    ["Email Address", user.email],
-    ["Phone Number", profile.phone],
-    ["Account Type", "Participant"],
-    ["Approval Status", profile.status],
-    ["Registration Date", formatDate(profile.createdAt)]
-  ];
-
-  profileContainer.innerHTML = "";
-
-  details.forEach(([label, value]) => {
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "question";
-
-    const heading = document.createElement("strong");
-    heading.textContent = label;
-
-    const text = document.createElement("p");
-    text.textContent = value || "Not provided";
-
-    wrapper.append(heading, text);
-    profileContainer.appendChild(wrapper);
-
-  });
-
-} catch (error) {
-
-  message.textContent = error.message;
-  message.className = "notice error";
-
-}
-
-document.querySelector("#logout").addEventListener("click", logout);
-
-</script>
+<footer class="dash-footer">
+  <p>
+    © <span id="footerYear"></span> Always Tuttor. All rights reserved.
+  </p>
+  <p>Learn. Grow. Excel.</p>
+</footer>
 
 </body>
 </html>
