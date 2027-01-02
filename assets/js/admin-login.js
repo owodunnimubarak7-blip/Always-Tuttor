@@ -7,8 +7,8 @@ import {
 
 import {
   signInWithEmailAndPassword,
-  reload,
-  signOut
+  signOut,
+  reload
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
@@ -16,77 +16,96 @@ import {
   getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+
 const $ = id => document.getElementById(id);
 
 const form = $("adminLoginForm");
-const emailInput = $("email");
-const passwordInput = $("password");
+const email = $("email");
+const password = $("password");
 const button = $("adminLoginButton");
 const message = $("adminLoginMessage");
 
-let busy = false;
+let processing = false;
 
-function showMessage(text, type = "error") {
+
+function display(text, type = "error") {
   message.textContent = text;
-  message.className = `admin-message show ${type}`;
+  message.className = `login-status ${type}`;
 }
 
-if (!form || !emailInput || !passwordInput || !button || !message) {
-  console.error("Administrator login: Required HTML elements missing.");
-  throw new Error("Administrator login page is incorrectly configured.");
+
+function setLoading(loading) {
+  button.disabled = loading;
+  button.textContent = loading
+    ? "Authenticating..."
+    : "Secure administrator login";
 }
+
+
+if (!form || !email || !password || !button || !message) {
+  throw new Error("Administrator login HTML elements are missing.");
+}
+
+
+// Confirm that the JavaScript module loaded successfully.
+window.__alwaysTutorAdminReady = true;
+
+display("Login system ready. Enter your administrator credentials.", "success");
+
+setLoading(false);
+
 
 form.addEventListener("submit", async event => {
+
   event.preventDefault();
 
-  if (busy) return;
+  if (processing) return;
 
-  const email = emailInput.value.trim().toLowerCase();
-  const password = passwordInput.value;
+  const enteredEmail = email.value.trim().toLowerCase();
+  const enteredPassword = password.value;
 
-  if (!email || !password) {
-    showMessage("Please enter your email and password.");
+  if (!enteredEmail || !enteredPassword) {
+    display("Enter your email and password.");
     return;
   }
 
-  busy = true;
-  button.disabled = true;
-  button.textContent = "Authenticating...";
+  processing = true;
+  setLoading(true);
 
-  let authenticated = false;
+  let signedIn = false;
 
   try {
+
+    display("Connecting to Firebase...", "success");
+
     await authReady;
 
     const credential = await signInWithEmailAndPassword(
       auth,
-      email,
-      password
+      enteredEmail,
+      enteredPassword
     );
 
-    authenticated = true;
+    signedIn = true;
 
-    await reload(credential.user);
+    const user = credential.user;
 
-    const user = auth.currentUser;
-
-    if (!user) {
-      throw new Error("Authentication session unavailable.");
-    }
+    await reload(user);
 
     if (!user.emailVerified) {
       throw new Error(
-        "Your administrator email is not verified. Verify it before logging in."
+        "Your administrator email has not been verified."
       );
     }
 
-    const adminRef = doc(db, "admins", user.uid);
-    const adminSnapshot = await getDoc(adminRef);
+    display("Checking administrator permissions...", "success");
+
+    const adminReference = doc(db, "admins", user.uid);
+
+    const adminSnapshot = await getDoc(adminReference);
 
     if (!adminSnapshot.exists()) {
-      throw new Error(
-        "Administrator record not found. Contact the system owner."
-      );
+      throw new Error("Administrator record not found in Firestore.");
     }
 
     const admin = adminSnapshot.data();
@@ -97,46 +116,45 @@ form.addEventListener("submit", async event => {
       String(admin.email || "").trim().toLowerCase() !==
       String(user.email || "").trim().toLowerCase()
     ) {
-      throw new Error("Your administrator account is inactive or invalid.");
+      throw new Error("Administrator access denied.");
     }
 
-    showMessage("Authentication successful. Opening dashboard...", "success");
+    display("Login successful. Opening administration centre...", "success");
 
-    location.replace("admin/dashboard.html");
+    location.href = "./admin/dashboard.html";
 
   } catch (error) {
 
-    console.error("ADMIN LOGIN ERROR:", error);
+    console.error("ALWAYS TUTOR ADMIN LOGIN ERROR:", error);
 
-    if (authenticated && auth.currentUser) {
+    if (signedIn && auth.currentUser) {
       try {
         await signOut(auth);
       } catch (logoutError) {
-        console.error("Logout error:", logoutError);
+        console.error(logoutError);
       }
     }
 
     const errors = {
       "auth/invalid-credential": "Incorrect email or password.",
-      "auth/invalid-email": "Invalid email address.",
+      "auth/user-not-found": "Administrator account not found.",
+      "auth/wrong-password": "Incorrect password.",
       "auth/user-disabled": "This account has been disabled.",
       "auth/too-many-requests": "Too many attempts. Try again later.",
-      "auth/network-request-failed": "Network error. Check your internet.",
-      "auth/unauthorized-domain": "This website domain is not authorised in Firebase.",
-      "permission-denied": "Firestore permission denied. Check administrator security rules."
+      "auth/network-request-failed": "Internet connection problem.",
+      "auth/unauthorized-domain": "Authorise this domain in Firebase.",
+      "permission-denied": "Firestore permission denied."
     };
 
-    showMessage(
-      errors[error.code] || error.message || "Login failed. Please try again."
+    display(
+      errors[error.code] || error.message || "Administrator login failed."
     );
 
   } finally {
 
-    busy = false;
-    button.disabled = false;
-    button.textContent = "Secure administrator login";
+    processing = false;
+    setLoading(false);
 
   }
-});
 
-$("year").textContent = new Date().getFullYear();
+});
