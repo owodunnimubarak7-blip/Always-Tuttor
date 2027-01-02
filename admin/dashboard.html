@@ -2,19 +2,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a35">
 
-  <title>Administration Centre | Always Tutor</title>
+<title>Admin Dashboard | Always Tutor</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
 
-  <link rel="stylesheet" href="../assets/css/admin.css">
-
-  <script type="module" src="dashboard.js"></script>
+<script type="module" src="dashboard.js"></script>
 </head>
 
 <body>
@@ -26,14 +26,20 @@
     ALWAYS <span>TUTOR ADMIN</span>
   </a>
 
-  <nav class="admin-nav">
+  <button id="menuButton" class="admin-menu-button"
+    type="button" aria-expanded="false">
+    ☰
+  </button>
+
+  <nav class="admin-nav" id="adminNav">
     <a class="active" href="dashboard.html">Dashboard</a>
     <a href="participant.html">Students</a>
     <a href="subjects.html">Subjects</a>
     <a href="questions.html">Questions</a>
     <a href="exams.html">Examinations</a>
     <a href="results.html">Results</a>
-    <button id="logout">Logout</button>
+    <a href="analytics.html">Analytics</a>
+    <button id="logout" type="button">Log out</button>
   </nav>
 
 </header>
@@ -43,21 +49,39 @@
 
   <section class="admin-hero">
 
-    <span class="admin-eyebrow">ADMINISTRATION OVERVIEW</span>
+    <span class="admin-eyebrow">
+      ALWAYS TUTOR ADMINISTRATION
+    </span>
 
-    <h1>Welcome back, Administrator.</h1>
-
-    <p id="adminName">Verifying administrator identity...</p>
+    <h1>Welcome back, <span id="adminName">Administrator</span>.</h1>
 
     <p>
-      Monitor your platform and manage the academic
-      activities of Always Tutor.
+      Your central control room for managing students,
+      examinations and the learning experience.
     </p>
+
+    <div class="admin-hero-meta">
+      <span id="adminEmail">Verifying account...</span>
+      <span id="currentDate"></span>
+    </div>
 
   </section>
 
 
-  <div id="message" class="admin-message"></div>
+  <div id="message" class="admin-message" role="status"></div>
+
+
+  <section class="admin-section-heading">
+    <div>
+      <span class="admin-eyebrow">PLATFORM OVERVIEW</span>
+      <h2>Academic overview</h2>
+      <p>Current platform records.</p>
+    </div>
+
+    <button id="refreshButton" class="admin-button">
+      Refresh data
+    </button>
+  </section>
 
 
   <section class="admin-grid">
@@ -65,37 +89,36 @@
     <article class="admin-stat">
       <div class="admin-stat-icon">♙</div>
       <h3>Total students</h3>
-      <strong id="participants">--</strong>
+      <strong id="participants">—</strong>
+      <small>Registered student accounts</small>
     </article>
 
     <article class="admin-stat">
       <div class="admin-stat-icon">◷</div>
       <h3>Pending approvals</h3>
-      <strong id="pending">--</strong>
+      <strong id="pending">—</strong>
+      <small>Awaiting administrator review</small>
+    </article>
+
+    <article class="admin-stat">
+      <div class="admin-stat-icon">✓</div>
+      <h3>Approved students</h3>
+      <strong id="approved">—</strong>
+      <small>Approved student accounts</small>
+    </article>
+
+    <article class="admin-stat">
+      <div class="admin-stat-icon">!</div>
+      <h3>Restricted accounts</h3>
+      <strong id="restricted">—</strong>
+      <small>Rejected or suspended</small>
     </article>
 
     <article class="admin-stat">
       <div class="admin-stat-icon">▤</div>
       <h3>Total subjects</h3>
-      <strong id="subjects">--</strong>
-    </article>
-
-    <article class="admin-stat">
-      <div class="admin-stat-icon">?</div>
-      <h3>Total questions</h3>
-      <strong id="questions">--</strong>
-    </article>
-
-    <article class="admin-stat">
-      <div class="admin-stat-icon">▣</div>
-      <h3>Examinations</h3>
-      <strong id="exams">--</strong>
-    </article>
-
-    <article class="admin-stat">
-      <div class="admin-stat-icon">✓</div>
-      <h3>Submitted attempts</h3>
-      <strong id="attempts">--</strong>
+      <strong id="subjects">—</strong>
+      <small>Subject records</small>
     </article>
 
   </section>
@@ -103,10 +126,11 @@
 
   <section class="admin-panel">
 
+    <span class="admin-eyebrow">QUICK MANAGEMENT</span>
     <h2>Administration modules</h2>
 
     <p>
-      Manage the different components of your learning platform.
+      Select an area to manage your educational platform.
     </p>
 
     <div class="admin-module-grid">
@@ -114,48 +138,94 @@
       <a href="participant.html" class="admin-module">
         <div class="admin-icon">♙</div>
         <strong>Student management</strong>
-        <small>Review registrations, approve students and manage access.</small>
+        <small>Review registrations, approve students and manage accounts.</small>
+        <span>Manage students →</span>
       </a>
 
       <a href="subjects.html" class="admin-module">
         <div class="admin-icon">▤</div>
         <strong>Subject management</strong>
-        <small>Create, edit and organise learning subjects.</small>
+        <small>Create and organise academic subjects.</small>
+        <span>Manage subjects →</span>
       </a>
 
       <a href="questions.html" class="admin-module">
         <div class="admin-icon">?</div>
         <strong>Question management</strong>
-        <small>Create and manage examination questions.</small>
+        <small>Manage your examination question bank.</small>
+        <span>Manage questions →</span>
       </a>
 
       <a href="exams.html" class="admin-module">
         <div class="admin-icon">▣</div>
         <strong>Examination management</strong>
-        <small>Configure examinations and examination settings.</small>
+        <small>Create and configure examinations.</small>
+        <span>Manage examinations →</span>
       </a>
 
       <a href="results.html" class="admin-module">
         <div class="admin-icon">✓</div>
         <strong>Results management</strong>
-        <small>Review examination submissions and results.</small>
+        <small>Review and release examination results.</small>
+        <span>Manage results →</span>
       </a>
 
       <a href="analytics.html" class="admin-module">
         <div class="admin-icon">↗</div>
         <strong>Platform analytics</strong>
-        <small>Monitor academic activity and performance.</small>
+        <small>Monitor participation and performance.</small>
+        <span>View analytics →</span>
       </a>
 
     </div>
 
   </section>
 
-  <p class="admin-footer">
-    Always Tutor Administration Centre
-  </p>
+
+  <section class="admin-panel">
+
+    <div class="admin-section-heading">
+      <div>
+        <span class="admin-eyebrow">STUDENT REGISTRATION</span>
+        <h2>Recent student registrations</h2>
+      </div>
+
+      <a class="admin-text-link" href="participant.html">
+        View all students →
+      </a>
+    </div>
+
+    <div class="admin-table-wrap">
+
+      <table class="admin-table">
+
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Registration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="recentStudents">
+          <tr>
+            <td colspan="4">Loading student records...</td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
 
 </main>
+
+
+<footer class="admin-footer">
+  © <span id="year"></span> Always Tutor Administration.
+</footer>
 
 </body>
 </html>
