@@ -172,8 +172,7 @@ function renderSubjects() {
 }
 
 async function loadSubjects() {
-  if (busy) return;
-
+  
   busy = true;
 
   try {
@@ -399,7 +398,8 @@ onAuthStateChanged(auth, async user => {
   }
 
   try {
-    currentAdmin = await verifyAdmin(user);
+    await verifyAdmin(user);
+currentAdmin = user;
     await loadSubjects();
 
   } catch (error) {
